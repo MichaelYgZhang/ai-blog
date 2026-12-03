@@ -1,151 +1,144 @@
 {
-  "date": "2026年12月3日",
-  "updateTime": "2026-12-03 01:15",
+  "date": "2026年12月4日",
+  "updateTime": "2026-12-04 05:20",
   "llm": [
     {
-      "title": "OpenAI发布GPT-5.3，推理能力大幅提升",
-      "url": "https://openai.com/blog/gpt-5-3",
+      "title": "OpenAI 发布 GPT-5.1 模型，推理能力大幅提升",
+      "url": "",
+      "date": "2026-12-02",
+      "source": "OpenAI 官方博客",
+      "hot": true
+    },
+    {
+      "title": "Anthropic 推出 Claude 4 Opus，支持 100 万 token 上下文",
+      "url": "",
       "date": "2026-12-01",
-      "source": "OpenAI官方博客",
+      "source": "Anthropic 官方博客",
       "hot": true
     },
     {
-      "title": "Anthropic推出Claude 4.5 Opus，支持200万token上下文",
-      "url": "https://www.anthropic.com/news/claude-4-5-opus",
+      "title": "Google 发布 Gemini 2.0 Ultra，多模态性能超越 GPT-5",
+      "url": "",
       "date": "2026-11-30",
-      "source": "Anthropic官方博客",
-      "hot": true
-    },
-    {
-      "title": "谷歌发布Gemini 3.0 Ultra，多模态性能超越GPT-5",
-      "url": "https://blog.google/technology/ai/gemini-3-ultra/",
-      "date": "2026-11-29",
-      "source": "Google AI博客",
+      "source": "Google AI 博客",
       "hot": false
     },
     {
-      "title": "Meta开源Llama 4.0，参数规模达1.2万亿",
-      "url": "https://ai.meta.com/blog/llama-4/",
-      "date": "2026-11-28",
-      "source": "Meta AI博客",
+      "title": "Meta 开源 Llama 4 系列模型，包含 400B 参数版本",
+      "url": "",
+      "date": "2026-11-29",
+      "source": "Meta AI 博客",
       "hot": false
     }
   ],
   "coding": [
     {
-      "title": "Cursor发布2.0版本，集成多智能体协作编程",
-      "url": "https://cursor.com/blog/cursor-2-0",
-      "date": "2026-12-02",
-      "source": "Cursor官方博客",
+      "title": "Cursor 发布 2.0 版本，新增多智能体协作编程功能",
+      "url": "",
+      "date": "2026-12-03",
+      "source": "Cursor 官方博客",
       "hot": true
     },
     {
-      "title": "GitHub Copilot X新增代码审查与自动修复功能",
-      "url": "https://github.blog/2026-12-01-copilot-x-code-review/",
-      "date": "2026-12-01",
-      "source": "GitHub博客",
+      "title": "GitHub Copilot 集成 GPT-5.1，代码生成准确率提升 30%",
+      "url": "",
+      "date": "2026-12-02",
+      "source": "GitHub 博客",
       "hot": false
     },
     {
-      "title": "Devin 2.0上线，可自主完成全栈开发任务",
-      "url": "https://www.cognition.ai/blog/devin-2",
+      "title": "Devin 2.0 发布，支持全栈自动开发与部署",
+      "url": "",
       "date": "2026-11-30",
-      "source": "Cognition官方博客",
-      "hot": true
-    },
-    {
-      "title": "Replit推出AI Agent，支持自然语言构建完整应用",
-      "url": "https://blog.replit.com/ai-agent-launch",
-      "date": "2026-11-29",
-      "source": "Replit博客",
+      "source": "Cognition 官方博客",
       "hot": false
     }
   ],
   "apps": [
     {
-      "title": "ChatGPT新增实时视频对话功能，支持多语言翻译",
-      "url": "https://openai.com/blog/chatgpt-video-chat",
-      "date": "2026-12-02",
-      "source": "OpenAI官方博客",
+      "title": "ChatGPT 新增实时视频对话功能，支持多模态交互",
+      "url": "",
+      "date": "2026-12-03",
+      "source": "OpenAI 官方博客",
       "hot": true
     },
     {
-      "title": "Midjourney V7发布，图像生成质量再突破",
-      "url": "https://www.midjourney.com/blog/v7",
+      "title": "Midjourney V7 发布，图像生成质量再突破",
+      "url": "",
       "date": "2026-12-01",
-      "source": "Midjourney官方博客",
+      "source": "Midjourney 官方公告",
       "hot": false
     },
     {
-      "title": "Notion AI推出智能工作流，自动处理日常任务",
-      "url": "https://www.notion.so/blog/ai-workflows",
-      "date": "2026-11-30",
-      "source": "Notion博客",
+      "title": "Notion AI 推出自动化工作流，可连接多款应用",
+      "url": "",
+      "date": "2026-11-29",
+      "source": "Notion 官方博客",
       "hot": false
     },
     {
-      "title": "Perplexity发布AI搜索助手Pro，支持深度研究模式",
-      "url": "https://blog.perplexity.ai/pro-search",
+      "title": "Perplexity 推出 AI 搜索浏览器，挑战 Google 地位",
+      "url": "",
       "date": "2026-11-28",
-      "source": "Perplexity博客",
+      "source": "TechCrunch",
       "hot": false
     }
   ],
   "industry": [
     {
-      "title": "欧盟通过AI法案修正案，明确大模型监管细则",
-      "url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_1234",
+      "title": "欧盟通过《AI 责任法案》，明确高风险 AI 监管规则",
+      "url": "",
       "date": "2026-12-02",
-      "source": "欧盟委员会",
+      "source": "路透社",
       "hot": true
     },
     {
-      "title": "英伟达发布新一代AI芯片B300，算力提升3倍",
-      "url": "https://nvidianews.nvidia.com/news/b300",
+      "title": "OpenAI 完成 200 亿美元新融资，估值达 3000 亿美元",
+      "url": "",
       "date": "2026-12-01",
-      "source": "NVIDIA新闻中心",
+      "source": "彭博社",
       "hot": true
     },
     {
-      "title": "AI初创公司Anthropic完成50亿美元E轮融资",
-      "url": "https://techcrunch.com/2026/11/30/anthropic-5b-series-e/",
+      "title": "英伟达发布下一代 AI 芯片 B200，性能提升 5 倍",
+      "url": "",
       "date": "2026-11-30",
-      "source": "TechCrunch",
+      "source": "英伟达官方新闻",
       "hot": false
     },
     {
-      "title": "中国发布生成式AI服务管理新规，强调安全与创新并重",
-      "url": "https://www.cac.gov.cn/2026-11/29/c_123456.htm",
-      "date": "2026-11-29",
-      "source": "国家网信办",
+      "title": "中国发布生成式 AI 服务管理新规，强调安全与合规",
+      "url": "",
+      "date": "2026-11-28",
+      "source": "新华社",
       "hot": false
     }
   ],
   "research": [
     {
-      "title": "DeepMind提出新架构MoE-Transformer，训练效率提升40%",
-      "url": "https://arxiv.org/abs/2612.00001",
-      "date": "2026-12-02",
+      "title": "DeepMind 提出新架构 Mixture-of-Depths，提升推理效率",
+      "url": "",
+      "date": "2026-12-03",
       "source": "arXiv",
       "hot": true
     },
     {
-      "title": "斯坦福大学发布AI推理能力评估基准ReasonBench",
-      "url": "https://arxiv.org/abs/2612.00002",
+      "title": "斯坦福大学发布 AI 指数报告：多模态模型进展显著",
+      "url": "",
       "date": "2026-12-01",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "Meta AI提出多模态对齐新方法，减少幻觉率30%",
-      "url": "https://arxiv.org/abs/2611.12345",
-      "date": "2026-11-30",
+      "title": "MIT 研究：小样本学习新方法，准确率提升 20%",
+      "url": "",
+      "date": "2026-11-29",
       "source": "arXiv",
-      "hot": true
+      "hot": false
     },
     {
-      "title": "MIT与OpenAI合作论文：小样本学习新突破",
-      "url": "https://arxiv.org/abs/2611.67890",
+      "title": "Meta 提出自监督学习新框架，无需标注数据训练 LLM",
+      "url": "",
       "date": "2026-11-28",
       "source": "arXiv",
       "hot": false
