@@ -1,6 +1,11 @@
 {
   "daily": [
     {
+      "date": "2026-12-11",
+      "title": "AI快讯 2026年12月11日",
+      "url": "archives/daily/2026-12-11-ai-daily.md"
+    },
+    {
       "date": "2026-12-10",
       "title": "AI快讯 2026年12月10日",
       "url": "archives/daily/2026-12-10-ai-daily.md"
@@ -444,11 +449,6 @@
       "date": "2026-09-12",
       "title": "AI快讯 2026年9月12日",
       "url": "archives/daily/2026-09-12-ai-daily.md"
-    },
-    {
-      "date": "2026-09-11",
-      "title": "AI快讯 2026年9月11日",
-      "url": "archives/daily/2026-09-11-ai-daily.md"
     }
   ],
   "weekly": [
