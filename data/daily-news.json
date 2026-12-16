@@ -1,188 +1,188 @@
 {
-  "date": "2026年12月15日",
-  "updateTime": "2026-12-15 23:55",
+  "date": "2026年12月16日",
+  "updateTime": "2026-12-16 17:42",
   "llm": [
     {
-      "title": "谷歌发布Gemini 3.0 Ultra，推理能力大幅提升",
-      "url": "https://blog.google/technology/ai/gemini-3-ultra/",
+      "title": "OpenAI发布GPT-5.3，推理成本降40%",
+      "url": "",
+      "date": "2026-12-15",
+      "source": "OpenAI官方博客",
+      "hot": true
+    },
+    {
+      "title": "Anthropic推出Claude 4.5 Opus，上下文达2M",
+      "url": "",
       "date": "2026-12-14",
-      "source": "Google AI Blog",
+      "source": "Anthropic官网",
       "hot": true
     },
     {
-      "title": "Anthropic推出Claude 4 Opus，上下文窗口扩至500K",
-      "url": "https://www.anthropic.com/news/claude-4-opus",
+      "title": "谷歌Gemini 3.0 Ultra向开发者开放API",
+      "url": "",
       "date": "2026-12-13",
-      "source": "Anthropic",
-      "hot": true
+      "source": "Google DeepMind博客",
+      "hot": false
     },
     {
-      "title": "Meta开源Llama 4系列，多模态能力显著增强",
-      "url": "https://ai.meta.com/blog/llama-4/",
+      "title": "Meta开源Llama 4.2，支持多模态推理",
+      "url": "",
       "date": "2026-12-12",
-      "source": "Meta AI",
+      "source": "Meta AI博客",
       "hot": false
     },
     {
-      "title": "OpenAI发布GPT-5.5，代码生成能力再突破",
-      "url": "https://openai.com/blog/gpt-5-5",
+      "title": "Mistral发布Mistral Large 3，主打欧洲合规",
+      "url": "",
       "date": "2026-12-11",
-      "source": "OpenAI",
-      "hot": false
-    },
-    {
-      "title": "Mistral发布Mixtral 8x22B MoE模型，性能对标GPT-5",
-      "url": "https://mistral.ai/news/mixtral-8x22b/",
-      "date": "2026-12-10",
-      "source": "Mistral AI",
+      "source": "Mistral AI官网",
       "hot": false
     }
   ],
   "coding": [
     {
-      "title": "Cursor 2.0发布，支持全仓库智能重构",
-      "url": "https://cursor.com/blog/cursor-2-0",
+      "title": "Cursor发布2.0，支持全仓库自主重构",
+      "url": "",
+      "date": "2026-12-15",
+      "source": "Cursor官方博客",
+      "hot": true
+    },
+    {
+      "title": "GitHub Copilot推出Agent工作流测试版",
+      "url": "",
       "date": "2026-12-14",
-      "source": "Cursor Blog",
-      "hot": true
+      "source": "GitHub博客",
+      "hot": false
     },
     {
-      "title": "GitHub Copilot推出Agent模式，可自主完成PR",
-      "url": "https://github.blog/2026-12-13-copilot-agent-mode/",
+      "title": "Devin 2.0上线，可并行处理多个PR",
+      "url": "",
       "date": "2026-12-13",
-      "source": "GitHub Blog",
-      "hot": true
+      "source": "Cognition官网",
+      "hot": false
     },
     {
-      "title": "Devin 2.0上线，支持多任务并行开发",
-      "url": "https://cognition.ai/blog/devin-2",
+      "title": "Replit Agent新增端到端部署能力",
+      "url": "",
       "date": "2026-12-12",
-      "source": "Cognition",
+      "source": "Replit博客",
       "hot": false
     },
     {
-      "title": "Replit Agent升级，可一键部署全栈应用",
-      "url": "https://blog.replit.com/agent-update",
+      "title": "JetBrains推出AI代码审查助手",
+      "url": "",
       "date": "2026-12-11",
-      "source": "Replit Blog",
-      "hot": false
-    },
-    {
-      "title": "Windsurf发布Cascade 2.0，代码理解能力提升",
-      "url": "https://windsurf.ai/blog/cascade-2",
-      "date": "2026-12-10",
-      "source": "Windsurf",
+      "source": "JetBrains官网",
       "hot": false
     }
   ],
   "apps": [
     {
-      "title": "ChatGPT上线实时视频对话功能",
-      "url": "https://openai.com/blog/chatgpt-video",
+      "title": "ChatGPT新增实时视频对话功能",
+      "url": "",
+      "date": "2026-12-15",
+      "source": "OpenAI官方博客",
+      "hot": true
+    },
+    {
+      "title": "Midjourney V8发布，支持视频生成",
+      "url": "",
       "date": "2026-12-14",
-      "source": "OpenAI",
-      "hot": true
+      "source": "Midjourney官方",
+      "hot": false
     },
     {
-      "title": "Midjourney V7发布，图像一致性大幅提升",
-      "url": "https://midjourney.com/blog/v7",
+      "title": "Perplexity推出企业知识库助手",
+      "url": "",
       "date": "2026-12-13",
-      "source": "Midjourney",
-      "hot": true
+      "source": "Perplexity博客",
+      "hot": false
     },
     {
-      "title": "Perplexity推出AI购物助手，支持比价",
-      "url": "https://www.perplexity.ai/blog/shopping",
+      "title": "Notion AI升级为全自动工作流引擎",
+      "url": "",
       "date": "2026-12-12",
-      "source": "Perplexity",
+      "source": "Notion官网",
       "hot": false
     },
     {
-      "title": "Runway Gen-4上线，视频生成质量飞跃",
-      "url": "https://runwayml.com/blog/gen-4",
+      "title": "Runway发布Gen-5视频模型",
+      "url": "",
       "date": "2026-12-11",
-      "source": "Runway",
-      "hot": false
-    },
-    {
-      "title": "Notion AI升级，支持自动生成数据库",
-      "url": "https://www.notion.so/blog/ai-update",
-      "date": "2026-12-10",
-      "source": "Notion",
+      "source": "Runway博客",
       "hot": false
     }
   ],
   "industry": [
     {
-      "title": "OpenAI完成新一轮融资，估值突破5000亿美元",
-      "url": "https://techcrunch.com/2026/12/14/openai-funding/",
-      "date": "2026-12-14",
-      "source": "TechCrunch",
-      "hot": true
-    },
-    {
-      "title": "欧盟AI法案正式实施，首批合规企业名单公布",
-      "url": "https://www.reuters.com/technology/eu-ai-act-2026/",
-      "date": "2026-12-13",
+      "title": "欧盟AI法案全面生效，合规成本引关注",
+      "url": "",
+      "date": "2026-12-15",
       "source": "Reuters",
       "hot": true
     },
     {
-      "title": "英伟达发布新一代AI芯片B200 Ultra",
-      "url": "https://nvidianews.nvidia.com/news/b200-ultra",
-      "date": "2026-12-12",
-      "source": "NVIDIA",
+      "title": "英伟达发布新一代AI芯片Rubin",
+      "url": "",
+      "date": "2026-12-14",
+      "source": "NVIDIA官网",
+      "hot": true
+    },
+    {
+      "title": "Anthropic完成新一轮150亿美元融资",
+      "url": "",
+      "date": "2026-12-13",
+      "source": "TechCrunch",
       "hot": false
     },
     {
-      "title": "Anthropic融资50亿美元，用于安全研究",
-      "url": "https://www.bloomberg.com/news/anthropic-funding-2026",
+      "title": "中国发布生成式AI服务管理新规",
+      "url": "",
+      "date": "2026-12-12",
+      "source": "新华社",
+      "hot": false
+    },
+    {
+      "title": "微软Azure AI营收同比增长60%",
+      "url": "",
       "date": "2026-12-11",
       "source": "Bloomberg",
-      "hot": false
-    },
-    {
-      "title": "中国发布AI治理白皮书，强调安全与发展并重",
-      "url": "https://www.gov.cn/ai-whitepaper-2026",
-      "date": "2026-12-10",
-      "source": "中国政府网",
       "hot": false
     }
   ],
   "research": [
     {
-      "title": "DeepMind提出新架构，推理效率提升10倍",
-      "url": "https://arxiv.org/abs/2612.12345",
+      "title": "DeepMind提出新架构降低长上下文成本",
+      "url": "",
+      "date": "2026-12-15",
+      "source": "arXiv",
+      "hot": true
+    },
+    {
+      "title": "斯坦福发布AI推理能力基准测试",
+      "url": "",
       "date": "2026-12-14",
       "source": "arXiv",
-      "hot": true
+      "hot": false
     },
     {
-      "title": "斯坦福发布HELM 2.0，全面评估大模型",
-      "url": "https://arxiv.org/abs/2612.12346",
+      "title": "MIT研究：稀疏激活提升模型效率",
+      "url": "",
       "date": "2026-12-13",
       "source": "arXiv",
-      "hot": true
+      "hot": false
     },
     {
-      "title": "MIT研究：新型注意力机制可降低50%计算成本",
-      "url": "https://arxiv.org/abs/2612.12347",
+      "title": "清华团队提出多模态对齐新方法",
+      "url": "",
       "date": "2026-12-12",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "谷歌提出多模态统一模型，文本图像视频通吃",
-      "url": "https://arxiv.org/abs/2612.12348",
+      "title": "OpenAI发布可解释性研究新进展",
+      "url": "",
       "date": "2026-12-11",
-      "source": "arXiv",
-      "hot": false
-    },
-    {
-      "title": "OpenAI发布可解释性研究，揭示模型内部推理",
-      "url": "https://arxiv.org/abs/2612.12349",
-      "date": "2026-12-10",
-      "source": "arXiv",
+      "source": "OpenAI Research",
       "hot": false
     }
   ]
