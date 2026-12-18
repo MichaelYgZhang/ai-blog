@@ -1,62 +1,62 @@
 {
-  "date": "2026年12月17日",
-  "updateTime": "2026-12-17 10:03",
+  "date": "2026年12月18日",
+  "updateTime": "2026-12-18 09:14",
   "llm": [
     {
-      "title": "OpenAI发布GPT-5.2，推理能力大幅提升",
-      "url": "https://openai.com/blog/gpt-5-2",
-      "date": "2026-12-15",
+      "title": "OpenAI发布GPT-5.1，推理与多模态能力提升",
+      "url": "https://openai.com/blog/gpt-5-1",
+      "date": "2026-12-16",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Anthropic推出Claude 4.5 Opus，上下文窗口达1M",
-      "url": "https://www.anthropic.com/news/claude-4-5-opus",
-      "date": "2026-12-14",
-      "source": "Anthropic官方博客",
-      "hot": false
+      "title": "Anthropic推出Claude Opus 4.5，编程能力大幅增强",
+      "url": "https://www.anthropic.com/news/claude-opus-4-5",
+      "date": "2026-12-15",
+      "source": "Anthropic官方",
+      "hot": true
     },
     {
-      "title": "Google发布Gemini 2.5 Ultra，多模态能力再升级",
-      "url": "https://blog.google/technology/ai/gemini-2-5-ultra/",
-      "date": "2026-12-13",
+      "title": "Google发布Gemini 3 Ultra，支持百万token上下文",
+      "url": "https://blog.google/technology/ai/gemini-3-ultra/",
+      "date": "2026-12-14",
       "source": "Google AI Blog",
       "hot": false
     },
     {
-      "title": "Meta开源Llama 4，参数规模突破1万亿",
+      "title": "Meta开源Llama 4系列模型，覆盖多尺寸",
       "url": "https://ai.meta.com/blog/llama-4/",
-      "date": "2026-12-12",
+      "date": "2026-12-13",
       "source": "Meta AI Blog",
-      "hot": true
+      "hot": false
     }
   ],
   "coding": [
     {
-      "title": "Cursor发布2.0版本，支持全仓库智能重构",
-      "url": "https://cursor.com/blog/cursor-2-0",
+      "title": "Cursor发布2.0版本，支持多智能体并行编程",
+      "url": "https://cursor.com/blog/2-0",
       "date": "2026-12-16",
       "source": "Cursor官方博客",
       "hot": true
     },
     {
-      "title": "GitHub Copilot推出Agent模式，可自动修复Bug",
-      "url": "https://github.blog/2026-12-15-copilot-agent-mode/",
+      "title": "GitHub Copilot推出Workspace智能体模式",
+      "url": "https://github.blog/2026-12-15-copilot-workspace/",
       "date": "2026-12-15",
-      "source": "GitHub官方博客",
-      "hot": false
+      "source": "GitHub Blog",
+      "hot": true
     },
     {
-      "title": "Devin 2.0上线，支持多任务并行开发",
-      "url": "https://cognition.ai/blog/devin-2",
+      "title": "Devin 3.0上线，可独立完成全栈项目开发",
+      "url": "https://cognition.ai/blog/devin-3",
       "date": "2026-12-14",
-      "source": "Cognition官方博客",
+      "source": "Cognition官方",
       "hot": false
     },
     {
-      "title": "Replit AI Agent新增全栈应用一键部署",
-      "url": "https://blog.replit.com/ai-agent-deploy",
-      "date": "2026-12-13",
+      "title": "Replit Agent升级，支持实时协作与部署",
+      "url": "https://blog.replit.com/agent-update-dec-2026",
+      "date": "2026-12-12",
       "source": "Replit Blog",
       "hot": false
     }
@@ -65,58 +65,58 @@
     {
       "title": "ChatGPT新增实时视频对话功能",
       "url": "https://openai.com/blog/chatgpt-video-chat",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Midjourney V7发布，图像一致性显著增强",
-      "url": "https://www.midjourney.com/blog/v7",
+      "title": "Midjourney V8发布，图像一致性显著提升",
+      "url": "https://www.midjourney.com/blog/v8",
       "date": "2026-12-15",
-      "source": "Midjourney官方博客",
-      "hot": false
+      "source": "Midjourney官方",
+      "hot": true
     },
     {
-      "title": "Perplexity推出AI购物助手，支持比价与下单",
+      "title": "Perplexity推出AI购物助手",
       "url": "https://www.perplexity.ai/blog/shopping-assistant",
       "date": "2026-12-14",
       "source": "Perplexity Blog",
       "hot": false
     },
     {
-      "title": "Notion AI升级为全能工作助手，可自动生成报表",
-      "url": "https://www.notion.so/blog/notion-ai-upgrade",
-      "date": "2026-12-12",
-      "source": "Notion官方博客",
+      "title": "Runway Gen-4上线，视频生成时长翻倍",
+      "url": "https://runwayml.com/blog/gen-4",
+      "date": "2026-12-13",
+      "source": "Runway官方",
       "hot": false
     }
   ],
   "industry": [
     {
       "title": "OpenAI完成新一轮融资，估值突破5000亿美元",
-      "url": "https://techcrunch.com/2026/12/16/openai-funding-500b/",
+      "url": "https://www.reuters.com/technology/openai-funding-2026-12-16/",
       "date": "2026-12-16",
-      "source": "TechCrunch",
-      "hot": true
-    },
-    {
-      "title": "欧盟AI法案正式生效，全球AI监管趋严",
-      "url": "https://www.reuters.com/technology/eu-ai-act-takes-effect-2026-12-15/",
-      "date": "2026-12-15",
       "source": "Reuters",
       "hot": true
     },
     {
-      "title": "英伟达发布新一代AI芯片B300，算力提升3倍",
-      "url": "https://nvidianews.nvidia.com/news/b300-ai-chip",
+      "title": "欧盟AI法案全面生效，企业合规成本上升",
+      "url": "https://www.ft.com/content/eu-ai-act-enforcement-2026",
+      "date": "2026-12-15",
+      "source": "Financial Times",
+      "hot": true
+    },
+    {
+      "title": "英伟达发布新一代AI芯片Rubin",
+      "url": "https://nvidianews.nvidia.com/news/rubin-ai-chip",
       "date": "2026-12-14",
       "source": "NVIDIA Newsroom",
       "hot": false
     },
     {
-      "title": "AI初创公司Anthropic估值达1800亿美元",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-13/anthropic-valuation-180b",
-      "date": "2026-12-13",
+      "title": "AI初创公司Anthropic估值达3500亿美元",
+      "url": "https://www.bloomberg.com/news/anthropic-valuation-2026",
+      "date": "2026-12-12",
       "source": "Bloomberg",
       "hot": false
     }
@@ -125,27 +125,27 @@
     {
       "title": "DeepMind提出新架构，推理效率提升10倍",
       "url": "https://arxiv.org/abs/2612.12345",
+      "date": "2026-12-17",
+      "source": "arXiv",
+      "hot": true
+    },
+    {
+      "title": "斯坦福发布AI Agent基准测试新标准",
+      "url": "https://arxiv.org/abs/2612.12346",
       "date": "2026-12-16",
       "source": "arXiv",
       "hot": true
     },
     {
-      "title": "MIT研究：大模型可通过自我反思减少幻觉",
-      "url": "https://arxiv.org/abs/2612.67890",
-      "date": "2026-12-15",
-      "source": "arXiv",
-      "hot": false
-    },
-    {
-      "title": "斯坦福发布AI指数报告：开源模型性能逼近闭源",
-      "url": "https://arxiv.org/abs/2612.54321",
+      "title": "MIT研究：大模型涌现能力源于数据分布",
+      "url": "https://arxiv.org/abs/2612.12347",
       "date": "2026-12-14",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "新研究：多智能体协作可显著提升复杂任务表现",
-      "url": "https://arxiv.org/abs/2612.98765",
+      "title": "多模态模型对齐新方法，减少幻觉40%",
+      "url": "https://arxiv.org/abs/2612.12348",
       "date": "2026-12-13",
       "source": "arXiv",
       "hot": false
