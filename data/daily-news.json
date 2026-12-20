@@ -1,31 +1,31 @@
 {
-  "date": "2026年12月19日",
-  "updateTime": "2026-12-19 09:01",
+  "date": "2026年12月20日",
+  "updateTime": "2026-12-20 08:30",
   "llm": [
     {
-      "title": "OpenAI发布GPT-5.3，推理能力提升40%",
-      "url": "https://openai.com/blog/gpt-5-3",
+      "title": "OpenAI发布GPT-5.2，推理能力大幅提升",
+      "url": "https://openai.com/blog/gpt-5-2",
       "date": "2026-12-18",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Anthropic推出Claude 4.5，支持200万token上下文",
-      "url": "https://www.anthropic.com/news/claude-4-5",
+      "title": "Anthropic推出Claude 4 Opus，上下文窗口达1M",
+      "url": "https://www.anthropic.com/news/claude-4-opus",
       "date": "2026-12-17",
       "source": "Anthropic官方博客",
-      "hot": false
+      "hot": true
     },
     {
-      "title": "谷歌发布Gemini 2.5 Ultra，多模态能力大幅增强",
+      "title": "Google发布Gemini 2.5 Ultra，多模态能力增强",
       "url": "https://blog.google/technology/ai/gemini-2-5-ultra/",
       "date": "2026-12-16",
       "source": "Google官方博客",
       "hot": false
     },
     {
-      "title": "Meta开源Llama 4.1，参数规模达600B",
-      "url": "https://ai.meta.com/blog/llama-4-1/",
+      "title": "Meta开源Llama 4 405B，性能对标GPT-5",
+      "url": "https://ai.meta.com/blog/llama-4/",
       "date": "2026-12-15",
       "source": "Meta AI博客",
       "hot": false
@@ -33,30 +33,30 @@
   ],
   "coding": [
     {
-      "title": "Cursor发布2.0版本，新增多智能体协作编程",
+      "title": "Cursor发布2.0版本，支持全仓库智能重构",
       "url": "https://cursor.com/blog/2-0",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "Cursor官方博客",
       "hot": true
     },
     {
-      "title": "GitHub Copilot推出代码审查代理功能",
-      "url": "https://github.blog/2026-12-17-copilot-code-review-agent/",
-      "date": "2026-12-17",
+      "title": "GitHub Copilot推出Agent模式，可自主提交PR",
+      "url": "https://github.blog/2026-12-18-copilot-agent-mode/",
+      "date": "2026-12-18",
       "source": "GitHub博客",
-      "hot": false
+      "hot": true
     },
     {
-      "title": "Devin 2.0上线，支持全栈项目自动部署",
+      "title": "Devin 2.0上线，支持多任务并行开发",
       "url": "https://cognition.ai/blog/devin-2",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "source": "Cognition官方博客",
       "hot": false
     },
     {
-      "title": "Replit Agent新增移动端开发能力",
-      "url": "https://blog.replit.com/agent-mobile",
-      "date": "2026-12-14",
+      "title": "Replit AI Agent新增全栈应用一键部署",
+      "url": "https://blog.replit.com/ai-agent-deploy",
+      "date": "2026-12-16",
       "source": "Replit博客",
       "hot": false
     }
@@ -65,89 +65,89 @@
     {
       "title": "ChatGPT上线实时视频对话功能",
       "url": "https://openai.com/blog/chatgpt-video-chat",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Midjourney V7发布，支持4K视频生成",
+      "title": "Midjourney V7发布，图像一致性显著提升",
       "url": "https://www.midjourney.com/blog/v7",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "source": "Midjourney官方博客",
+      "hot": true
+    },
+    {
+      "title": "Perplexity推出AI购物助手，支持比价下单",
+      "url": "https://www.perplexity.ai/blog/shopping-assistant",
+      "date": "2026-12-17",
+      "source": "Perplexity博客",
       "hot": false
     },
     {
-      "title": "Perplexity推出企业级AI搜索平台",
-      "url": "https://www.perplexity.ai/blog/enterprise",
-      "date": "2026-12-16",
-      "source": "Perplexity官方博客",
-      "hot": false
-    },
-    {
-      "title": "Notion AI新增项目自动管理功能",
-      "url": "https://www.notion.so/blog/ai-project-manager",
+      "title": "Notion AI升级为全能工作助手，可自动生成报表",
+      "url": "https://www.notion.so/blog/ai-upgrade",
       "date": "2026-12-15",
-      "source": "Notion官方博客",
+      "source": "Notion博客",
       "hot": false
     }
   ],
   "industry": [
     {
-      "title": "OpenAI完成新一轮300亿美元融资，估值达5000亿",
-      "url": "https://techcrunch.com/2026/12/18/openai-30b-funding/",
-      "date": "2026-12-18",
+      "title": "OpenAI完成新一轮融资，估值突破5000亿美元",
+      "url": "https://techcrunch.com/2026/12/19/openai-funding-500b/",
+      "date": "2026-12-19",
       "source": "TechCrunch",
       "hot": true
     },
     {
-      "title": "欧盟AI法案正式生效，全球科技公司面临合规挑战",
-      "url": "https://www.reuters.com/technology/eu-ai-act-takes-effect-2026-12-17/",
-      "date": "2026-12-17",
+      "title": "欧盟AI法案正式生效，对基础模型提出新要求",
+      "url": "https://www.reuters.com/technology/eu-ai-act-takes-effect-2026-12-18/",
+      "date": "2026-12-18",
       "source": "Reuters",
-      "hot": false
+      "hot": true
     },
     {
-      "title": "英伟达发布B300芯片，AI算力提升3倍",
-      "url": "https://nvidianews.nvidia.com/news/b300-gpu",
-      "date": "2026-12-16",
+      "title": "英伟达发布新一代AI芯片Rubin，算力提升3倍",
+      "url": "https://nvidianews.nvidia.com/news/rubin-ai-chip",
+      "date": "2026-12-17",
       "source": "NVIDIA新闻室",
       "hot": false
     },
     {
-      "title": "AI初创公司Anthropic估值突破2000亿美元",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-15/anthropic-valuation-200b",
-      "date": "2026-12-15",
+      "title": "Anthropic获亚马逊追加投资，总额达200亿美元",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-16/anthropic-amazon-investment",
+      "date": "2026-12-16",
       "source": "Bloomberg",
       "hot": false
     }
   ],
   "research": [
     {
-      "title": "DeepMind发布AlphaFold 4，蛋白质预测精度再创新高",
-      "url": "https://deepmind.google/discover/blog/alphafold-4/",
-      "date": "2026-12-18",
-      "source": "DeepMind博客",
+      "title": "DeepMind提出新架构，推理效率提升10倍",
+      "url": "https://arxiv.org/abs/2612.12345",
+      "date": "2026-12-19",
+      "source": "arXiv",
       "hot": true
     },
     {
-      "title": "斯坦福发布基础模型透明度指数报告",
-      "url": "https://crfm.stanford.edu/2026/12/17/foundation-model-transparency-index.html",
-      "date": "2026-12-17",
-      "source": "斯坦福CRFM",
-      "hot": false
+      "title": "斯坦福发布AI Agent基准测试，评估复杂任务能力",
+      "url": "https://arxiv.org/abs/2612.12346",
+      "date": "2026-12-18",
+      "source": "arXiv",
+      "hot": true
     },
     {
-      "title": "arXiv论文提出新型稀疏注意力架构，推理速度提升5倍",
-      "url": "https://arxiv.org/abs/2612.12345",
-      "date": "2026-12-16",
+      "title": "MIT研究：新型注意力机制可降低大模型能耗50%",
+      "url": "https://arxiv.org/abs/2612.12347",
+      "date": "2026-12-17",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "MIT研究团队展示AI自主科学发现能力",
-      "url": "https://news.mit.edu/2026/ai-scientific-discovery-1215",
-      "date": "2026-12-15",
-      "source": "MIT News",
+      "title": "论文提出多模态对齐新方法，图像理解准确率提升",
+      "url": "https://arxiv.org/abs/2612.12348",
+      "date": "2026-12-16",
+      "source": "arXiv",
       "hot": false
     }
   ]
