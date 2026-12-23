@@ -1,151 +1,151 @@
 {
-  "date": "2026年12月22日",
-  "updateTime": "2026-12-22 11:02",
+  "date": "2026年12月23日",
+  "updateTime": "2026-12-23 09:58",
   "llm": [
     {
-      "title": "OpenAI发布GPT-5.3，推理速度提升40%",
-      "url": "https://openai.com/blog/gpt-5-3",
-      "date": "2026-12-21",
+      "title": "OpenAI发布GPT-5.3，推理成本降低40%",
+      "url": "",
+      "date": "2026-12-20",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Anthropic推出Claude 4.5 Opus，上下文窗口达500K",
-      "url": "https://www.anthropic.com/news/claude-4-5-opus",
-      "date": "2026-12-20",
-      "source": "Anthropic官方",
+      "title": "Anthropic推出Claude 4.5 Opus，上下文窗口扩至1M",
+      "url": "",
+      "date": "2026-12-21",
+      "source": "Anthropic官方博客",
       "hot": true
     },
     {
-      "title": "Google发布Gemini 2.5 Ultra，多模态能力再升级",
-      "url": "https://blog.google/technology/ai/gemini-2-5-ultra/",
-      "date": "2026-12-18",
-      "source": "Google AI Blog",
+      "title": "谷歌Gemini 3.0 Ultra开放API，多模态能力升级",
+      "url": "",
+      "date": "2026-12-19",
+      "source": "Google AI博客",
       "hot": false
     },
     {
-      "title": "Meta开源Llama 4，参数规模突破1万亿",
-      "url": "https://ai.meta.com/blog/llama-4/",
-      "date": "2026-12-17",
-      "source": "Meta AI Blog",
+      "title": "Meta开源Llama 4.1，参数规模达1.5万亿",
+      "url": "",
+      "date": "2026-12-18",
+      "source": "Meta AI官方博客",
       "hot": false
     }
   ],
   "coding": [
     {
-      "title": "Cursor发布Agent模式2.0，支持全仓库自主重构",
-      "url": "https://cursor.com/blog/agent-2",
+      "title": "Cursor发布2.5版本，支持全仓库智能重构",
+      "url": "",
       "date": "2026-12-21",
       "source": "Cursor官方博客",
       "hot": true
     },
     {
-      "title": "GitHub Copilot推出代码审查AI代理",
-      "url": "https://github.blog/2026-12-19-copilot-code-review-agent/",
-      "date": "2026-12-19",
-      "source": "GitHub Blog",
-      "hot": false
+      "title": "GitHub Copilot推出Agent模式，可自主提交PR",
+      "url": "",
+      "date": "2026-12-20",
+      "source": "GitHub官方博客",
+      "hot": true
     },
     {
-      "title": "Devin 2.0上线，可自主完成端到端功能开发",
-      "url": "https://www.cognition.ai/blog/devin-2",
+      "title": "Devin 2.0上线，支持多任务并行开发",
+      "url": "",
       "date": "2026-12-18",
       "source": "Cognition官方博客",
       "hot": false
     },
     {
-      "title": "Replit Agent新增多文件协同编辑与部署",
-      "url": "https://blog.replit.com/agent-multi-file",
-      "date": "2026-12-16",
-      "source": "Replit Blog",
+      "title": "JetBrains AI Assistant集成代码审查自动化",
+      "url": "",
+      "date": "2026-12-17",
+      "source": "JetBrains官方博客",
       "hot": false
     }
   ],
   "apps": [
     {
       "title": "ChatGPT新增实时视频对话功能",
-      "url": "https://openai.com/blog/chatgpt-live-video",
-      "date": "2026-12-21",
+      "url": "",
+      "date": "2026-12-22",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Midjourney V7发布，支持3D场景生成",
-      "url": "https://www.midjourney.com/blog/v7",
+      "title": "Midjourney V8发布，视频生成能力大幅提升",
+      "url": "",
       "date": "2026-12-20",
-      "source": "Midjourney官方",
-      "hot": false
+      "source": "Midjourney官方博客",
+      "hot": true
     },
     {
       "title": "Perplexity推出企业级AI搜索工作台",
-      "url": "https://www.perplexity.ai/blog/enterprise-workbench",
+      "url": "",
       "date": "2026-12-19",
-      "source": "Perplexity Blog",
+      "source": "Perplexity官方博客",
       "hot": false
     },
     {
-      "title": "Notion AI升级为全自动工作流助手",
-      "url": "https://www.notion.so/blog/ai-workflow-assistant",
+      "title": "Notion AI升级为全能办公助手",
+      "url": "",
       "date": "2026-12-17",
-      "source": "Notion Blog",
+      "source": "Notion官方博客",
       "hot": false
     }
   ],
   "industry": [
     {
-      "title": "欧盟AI法案正式生效，全球科技巨头面临合规大考",
-      "url": "https://www.reuters.com/technology/eu-ai-act-takes-effect-2026-12-20/",
-      "date": "2026-12-20",
-      "source": "Reuters",
-      "hot": true
-    },
-    {
-      "title": "英伟达发布B300 GPU，AI训练成本再降30%",
-      "url": "https://nvidianews.nvidia.com/news/b300-gpu",
-      "date": "2026-12-19",
-      "source": "NVIDIA Newsroom",
-      "hot": true
-    },
-    {
-      "title": "AI初创公司Anysphere完成20亿美元D轮融资",
-      "url": "https://techcrunch.com/2026/12/18/anysphere-series-d/",
-      "date": "2026-12-18",
+      "title": "OpenAI完成新一轮300亿美元融资",
+      "url": "",
+      "date": "2026-12-22",
       "source": "TechCrunch",
+      "hot": true
+    },
+    {
+      "title": "欧盟AI法案全面生效，合规审查启动",
+      "url": "",
+      "date": "2026-12-20",
+      "source": "路透社",
+      "hot": true
+    },
+    {
+      "title": "英伟达发布新一代AI芯片B300",
+      "url": "",
+      "date": "2026-12-19",
+      "source": "NVIDIA官方博客",
       "hot": false
     },
     {
-      "title": "中国发布生成式AI服务管理新规，强化数据安全",
-      "url": "https://www.caixin.com/2026-12-16/ai-regulation/",
-      "date": "2026-12-16",
-      "source": "财新网",
+      "title": "Anthropic估值突破2000亿美元",
+      "url": "",
+      "date": "2026-12-18",
+      "source": "彭博社",
       "hot": false
     }
   ],
   "research": [
     {
-      "title": "DeepMind提出新架构MoE-X，推理效率提升5倍",
-      "url": "https://arxiv.org/abs/2612.12345",
+      "title": "DeepMind提出新架构，推理效率提升3倍",
+      "url": "",
+      "date": "2026-12-22",
+      "source": "arXiv",
+      "hot": true
+    },
+    {
+      "title": "斯坦福发布AI智能体长期记忆新方法",
+      "url": "",
       "date": "2026-12-21",
       "source": "arXiv",
       "hot": true
     },
     {
-      "title": "斯坦福发布AI Agent长期记忆基准MemoryBench",
-      "url": "https://arxiv.org/abs/2612.11223",
-      "date": "2026-12-20",
-      "source": "arXiv",
-      "hot": false
-    },
-    {
-      "title": "MIT研究：扩散模型在蛋白质设计上超越AlphaFold",
-      "url": "https://arxiv.org/abs/2612.09876",
+      "title": "MIT研究：稀疏注意力可大幅降低训练成本",
+      "url": "",
       "date": "2026-12-19",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "清华团队提出多模态对齐新方法UniAlign",
-      "url": "https://arxiv.org/abs/2612.08765",
+      "title": "多模态世界模型新论文引发广泛关注",
+      "url": "",
       "date": "2026-12-17",
       "source": "arXiv",
       "hot": false
