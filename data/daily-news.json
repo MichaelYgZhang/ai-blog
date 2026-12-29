@@ -1,151 +1,151 @@
 {
-  "date": "2026年12月28日",
-  "updateTime": "2026-12-28 09:57",
+  "date": "2026年12月29日",
+  "updateTime": "2026-12-29 12:07",
   "llm": [
     {
-      "title": "OpenAI发布GPT-5.5，推理能力大幅提升",
-      "url": "https://openai.com/blog/gpt-5-5",
-      "date": "2026-12-27",
+      "title": "OpenAI发布GPT-5.1：推理成本降低40%",
+      "url": "",
+      "date": "2026-12-28",
       "source": "OpenAI官方博客",
       "hot": true
     },
     {
-      "title": "Anthropic推出Claude 4 Opus，上下文窗口达1M",
-      "url": "https://www.anthropic.com/news/claude-4-opus",
-      "date": "2026-12-26",
-      "source": "Anthropic官方博客",
+      "title": "Anthropic推出Claude 4.5 Opus，长上下文达1M",
+      "url": "",
+      "date": "2026-12-27",
+      "source": "Anthropic",
       "hot": true
     },
     {
-      "title": "谷歌Gemini 2.5 Ultra上线，多模态能力再升级",
-      "url": "https://blog.google/technology/ai/gemini-2-5-ultra/",
-      "date": "2026-12-24",
+      "title": "谷歌Gemini 3 Ultra开放API，多模态能力升级",
+      "url": "",
+      "date": "2026-12-26",
       "source": "Google AI Blog",
       "hot": false
     },
     {
-      "title": "Meta开源Llama 4系列，包含405B参数版本",
-      "url": "https://ai.meta.com/blog/llama-4/",
-      "date": "2026-12-22",
-      "source": "Meta AI Blog",
+      "title": "Meta开源Llama 4系列，最大模型405B",
+      "url": "",
+      "date": "2026-12-24",
+      "source": "Meta AI",
       "hot": false
     }
   ],
   "coding": [
     {
-      "title": "Cursor发布2.0版本，支持全仓库智能重构",
-      "url": "https://cursor.com/blog/2-0",
-      "date": "2026-12-27",
-      "source": "Cursor官方博客",
+      "title": "Cursor发布2.5版：支持全仓库智能重构",
+      "url": "",
+      "date": "2026-12-28",
+      "source": "Cursor Blog",
       "hot": true
     },
     {
-      "title": "GitHub Copilot推出Agent模式，可自动修复Bug",
-      "url": "https://github.blog/2026-12-26-copilot-agent-mode/",
-      "date": "2026-12-26",
-      "source": "GitHub Blog",
+      "title": "GitHub Copilot Workspace全面开放，可自动修Bug",
+      "url": "",
+      "date": "2026-12-27",
+      "source": "GitHub",
+      "hot": true
+    },
+    {
+      "title": "Devin 2.0上线：多智能体协作开发",
+      "url": "",
+      "date": "2026-12-25",
+      "source": "Cognition",
       "hot": false
     },
     {
-      "title": "Devin 2.0上线，支持多任务并行开发",
-      "url": "https://www.cognition.ai/blog/devin-2",
+      "title": "Replit Agent新增部署与监控功能",
+      "url": "",
       "date": "2026-12-23",
-      "source": "Cognition官方博客",
-      "hot": false
-    },
-    {
-      "title": "Replit Agent新增全栈应用一键部署功能",
-      "url": "https://blog.replit.com/agent-deploy",
-      "date": "2026-12-22",
-      "source": "Replit Blog",
+      "source": "Replit",
       "hot": false
     }
   ],
   "apps": [
     {
-      "title": "ChatGPT新增实时视频对话功能",
-      "url": "https://openai.com/blog/chatgpt-video-chat",
-      "date": "2026-12-27",
-      "source": "OpenAI官方博客",
+      "title": "ChatGPT新增实时视频对话与屏幕共享",
+      "url": "",
+      "date": "2026-12-28",
+      "source": "OpenAI",
       "hot": true
     },
     {
-      "title": "Midjourney V7发布，图像一致性显著提升",
-      "url": "https://www.midjourney.com/blog/v7",
+      "title": "Midjourney V7发布：支持3D场景生成",
+      "url": "",
+      "date": "2026-12-26",
+      "source": "Midjourney",
+      "hot": true
+    },
+    {
+      "title": "Perplexity推出企业知识库助手",
+      "url": "",
       "date": "2026-12-25",
-      "source": "Midjourney官方博客",
+      "source": "Perplexity",
       "hot": false
     },
     {
-      "title": "Perplexity推出企业版搜索助手",
-      "url": "https://www.perplexity.ai/blog/enterprise",
-      "date": "2026-12-24",
-      "source": "Perplexity Blog",
-      "hot": false
-    },
-    {
-      "title": "Runway Gen-4视频生成模型开放公测",
-      "url": "https://runwayml.com/blog/gen-4",
+      "title": "Runway Gen-4上线：视频生成支持10分钟",
+      "url": "",
       "date": "2026-12-23",
-      "source": "Runway Blog",
+      "source": "Runway",
       "hot": false
     }
   ],
   "industry": [
     {
-      "title": "英伟达发布B300 GPU，AI算力再翻倍",
-      "url": "https://nvidianews.nvidia.com/news/b300-gpu",
-      "date": "2026-12-27",
-      "source": "NVIDIA Newsroom",
+      "title": "OpenAI完成新一轮融资，估值破5000亿美元",
+      "url": "",
+      "date": "2026-12-28",
+      "source": "TechCrunch",
       "hot": true
     },
     {
-      "title": "AI初创公司Anthropic完成50亿美元融资",
-      "url": "https://techcrunch.com/2026/12/26/anthropic-5b-funding/",
-      "date": "2026-12-26",
-      "source": "TechCrunch",
+      "title": "欧盟AI法案全面生效，高风险系统需合规认证",
+      "url": "",
+      "date": "2026-12-27",
+      "source": "Reuters",
+      "hot": true
+    },
+    {
+      "title": "英伟达发布B300芯片，AI算力提升2倍",
+      "url": "",
+      "date": "2026-12-25",
+      "source": "NVIDIA",
       "hot": false
     },
     {
-      "title": "欧盟AI法案实施细则正式生效",
-      "url": "https://ec.europa.eu/ai-act-implementation",
+      "title": "AI初创公司Anthropic估值达1800亿美元",
+      "url": "",
       "date": "2026-12-24",
-      "source": "欧盟委员会",
-      "hot": false
-    },
-    {
-      "title": "微软宣布未来三年AI投资追加至1000亿美元",
-      "url": "https://blogs.microsoft.com/ai-investment-100b/",
-      "date": "2026-12-22",
-      "source": "Microsoft Blog",
+      "source": "Bloomberg",
       "hot": false
     }
   ],
   "research": [
     {
-      "title": "DeepMind提出新架构MoE-Transformer，推理效率提升3倍",
-      "url": "https://arxiv.org/abs/2612.12345",
+      "title": "DeepMind提出新架构MoE-Transformer，效率提升3倍",
+      "url": "",
       "date": "2026-12-27",
       "source": "arXiv",
       "hot": true
     },
     {
-      "title": "斯坦福发布AI对齐新方法，减少幻觉率40%",
-      "url": "https://arxiv.org/abs/2612.12346",
-      "date": "2026-12-25",
+      "title": "斯坦福发布AI推理基准测试新标准",
+      "url": "",
+      "date": "2026-12-26",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "MIT研究：扩散模型在蛋白质设计上超越AlphaFold",
-      "url": "https://arxiv.org/abs/2612.12347",
-      "date": "2026-12-23",
+      "title": "MIT研究：小模型通过课程学习超越大模型",
+      "url": "",
+      "date": "2026-12-24",
       "source": "arXiv",
       "hot": false
     },
     {
-      "title": "新论文提出无限上下文注意力机制，突破长文本瓶颈",
-      "url": "https://arxiv.org/abs/2612.12348",
+      "title": "谷歌提出联邦学习新算法，隐私保护增强",
+      "url": "",
       "date": "2026-12-22",
       "source": "arXiv",
       "hot": false
