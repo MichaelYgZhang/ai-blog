@@ -77,7 +77,13 @@ select,input{max-width:100%;border:1px solid var(--line)}
 #job{min-height:28px;font-size:16px;text-shadow:0 0 5px #fff}
 #counter{display:inline-block;background:#ffffffad;border-radius:20px;padding:3px 14px;font-size:15px}
 .garage{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.garage.machines{grid-template-columns:repeat(5,minmax(0,1fr))}
+.collection-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}
+.collection-tabs a{min-height:46px;display:grid;place-items:center;border-radius:17px;background:white;box-shadow:0 3px #c2deee;padding:7px 16px}
+.collection-tabs a[aria-current]{background:var(--blue);color:white;box-shadow:0 3px #12479d}
+@media(max-width:600px){
+  .collection-tabs{gap:7px}
+  .collection-tabs a{font-size:14px;padding:5px 9px;min-height:44px}
+}
 .garage button{padding:10px 4px;font-size:16px;border-radius:20px}
 .garage button[aria-pressed=true],.pairs .chosen{border-color:#ffae1c;background:#fff5cf;box-shadow:0 5px #ffb738}
 .panel,.paper{padding:30px;border-radius:var(--round);box-shadow:var(--shadow);background:white;margin:22px auto;text-align:center}
@@ -141,7 +147,7 @@ details[open]>summary:after{content:'⌃'}
   .stage.road .caption h2,.stage.forest .caption h2{font-size:23px}
   .stage.forest #picture .emoji{font-size:clamp(100px,29vw,165px)}
   .extras b{display:none}
-  .garage,.garage.machines{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .garage{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .garage svg{height:66px}
   .garage .emoji{font-size:45px}
   .feature{gap:10px;padding:16px}

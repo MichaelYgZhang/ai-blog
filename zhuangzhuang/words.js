@@ -32,6 +32,42 @@ const CATEGORIES = {
       {e:'Wolf',       z:'大灰狼', p:'[wʊlf]',         i:'🐺', fact:'嗷呜，我会用嚎叫和伙伴打招呼。'},
       {e:'Deer',       z:'小鹿',   p:'[dɪər]',         i:'🦌', fact:'我的腿很长，一蹦就能跳得很远。'},
       {e:'Koala',      z:'考拉',   p:'[koʊˈɑːlə]',     i:'🐨', fact:'我抱着树干，爱吃桉树叶。'},
+      {e:'Hamster', z:'仓鼠', i:'🐹', fact:'我能把食物藏在鼓鼓的脸颊里。'},
+      {e:'Mouse', z:'老鼠', i:'🐭', fact:'我的胡须能帮我探路。'},
+      {e:'Goat', z:'山羊', i:'🐐', fact:'我能踩着石头爬上山坡。'},
+      {e:'Chicken', z:'鸡', i:'🐔', fact:'我用爪子刨开泥土找小虫。'},
+      {e:'Rooster', z:'公鸡', i:'🐓', fact:'喔喔喔，我常在清晨打鸣。'},
+      {e:'Goose', z:'鹅', i:'🪿', fact:'我伸长脖子，嘎嘎地叫。'},
+      {e:'Donkey', z:'驴', i:'🫏', fact:'我有两只长长的耳朵，叫起来像在说咿啊。'},
+      {e:'Zebra', z:'斑马', i:'🦓', fact:'看看我身上的黑白条纹，像不像斑马线？'},
+      {e:'Rhino', z:'犀牛', i:'🦏', fact:'我的鼻子上长着角。'},
+      {e:'Hippo', z:'河马', i:'🦛', fact:'我喜欢泡在水里，露出眼睛和鼻孔。'},
+      {e:'Camel', z:'骆驼', i:'🐪', fact:'我的驼峰里存着脂肪，能给我提供能量。'},
+      {e:'Kangaroo', z:'袋鼠', i:'🦘', fact:'我用有力的后腿跳，长尾巴帮我保持平衡。'},
+      {e:'Gorilla', z:'大猩猩', i:'🦍', fact:'我走路时会用手指的关节撑着地面。'},
+      {e:'Leopard', z:'花豹', i:'🐆', fact:'我身上有一圈圈花斑，还会爬树。'},
+      {e:'Squirrel', z:'松鼠', i:'🐿️', fact:'我会把坚果藏起来，留着以后吃。'},
+      {e:'Hedgehog', z:'刺猬', i:'🦔', fact:'遇到危险时，我会缩成一个带刺的小球。'},
+      {e:'Bat', z:'蝙蝠', i:'🦇', fact:'我有翅膀，也会倒挂着休息。'},
+      {e:'Snake', z:'蛇', i:'🐍', fact:'我吐出分叉的舌头，帮我闻一闻周围的气味。'},
+      {e:'Lizard', z:'蜥蜴', i:'🦎', fact:'我喜欢趴在暖暖的石头上晒太阳。'},
+      {e:'Owl', z:'猫头鹰', i:'🦉', fact:'我的大眼睛能帮我在暗处看东西。'},
+      {e:'Eagle', z:'老鹰', i:'🦅', fact:'我在高空盘旋，用锐利的眼睛寻找食物。'},
+      {e:'Parrot', z:'鹦鹉', i:'🦜', fact:'我用弯弯的嘴剥开坚果。'},
+      {e:'Peacock', z:'孔雀', i:'🦚', fact:'我展开漂亮的羽毛，像打开一把大扇子。'},
+      {e:'Flamingo', z:'火烈鸟', i:'🦩', fact:'我常常用一条腿站着休息。'},
+      {e:'Swan', z:'天鹅', i:'🦢', fact:'我游泳时，长长的脖子能弯成一个弯钩。'},
+      {e:'Dolphin', z:'海豚', i:'🐬', fact:'我会跃出水面，还能用声音找东西。'},
+      {e:'Shark', z:'鲨鱼', i:'🦈', fact:'我的牙齿掉了，还能长出新的。'},
+      {e:'Octopus', z:'章鱼', i:'🐙', fact:'数数看，我有八条腕，上面长着小吸盘。'},
+      {e:'Squid', z:'鱿鱼', i:'🦑', fact:'我把水喷出去，身体就能飞快地游走。'},
+      {e:'Seal', z:'海豹', i:'🦭', fact:'我的胡须能感觉到水里的动静。'},
+      {e:'Jellyfish', z:'水母', i:'🪼', fact:'我的身体像一把在水里开合的小伞。'},
+      {e:'Lobster', z:'龙虾', i:'🦞', fact:'我有硬硬的外壳，长大时要换壳。'},
+      {e:'Shrimp', z:'虾', i:'🦐', fact:'我猛地一弯身子，就能向后弹。'},
+      {e:'Ant', z:'蚂蚁', i:'🐜', fact:'我们会排着队，一起搬食物。'},
+      {e:'Ladybug', z:'瓢虫', i:'🐞', fact:'我的背上有小斑点，数数看有几个？'},
+      {e:'Spider', z:'蜘蛛', i:'🕷️', fact:'我有八条腿，还能吐丝。'},
     ]
   },
   fruits:{
@@ -185,6 +221,18 @@ const CATEGORIES = {
       ...constructionVehicles,
       {e:'Race car', z:'赛车', p:'[reɪs kɑːr]', i:'🏎️', id:'race', job:'我在赛道上飞快地跑。'},
       {e:'SUV', z:'运动型多用途车', p:'[ˌɛs juː ˈviː]', i:'🚙', id:'suv', job:'我的车身高，后备箱能装下露营装备。'},
+      {id:'convertible', e:'Convertible', z:'敞篷车', i:'🚗', job:'打开车顶，坐在车里也能看见蓝天。'},
+      {id:'pickup', e:'Pickup truck', z:'皮卡车', i:'🛻', job:'我的驾驶室后面有一个敞开的货斗。'},
+      {id:'camper', e:'Motorhome', z:'房车', i:'🚐', job:'我的车厢里有床，旅行时也能在里面睡觉。'},
+      {id:'double', e:'Double-decker bus', z:'双层巴士', i:'🚌', job:'我的车厢有两层，坐在上层能看得更远。'},
+      {id:'coach', e:'Coach', z:'长途客车', i:'🚍', job:'我带大家去远方，肚子下面能放大行李箱。'},
+      {id:'tow', e:'Tow truck', z:'拖车', i:'🛻', job:'小汽车抛锚了，我把它拖到修理厂。'},
+      {id:'sweeper', e:'Street sweeper', z:'扫路车', i:'🧹', job:'我的圆刷子转呀转，把路边的灰尘扫起来。'},
+      {id:'tanker', e:'Tanker truck', z:'罐车', i:'🚛', job:'我有一个圆滚滚的大罐子，能运送液体。'},
+      {id:'mail', e:'Mail truck', z:'邮车', i:'✉️', job:'我把信件和包裹送到各个邮局。'},
+      {id:'icecream', e:'Ice cream truck', z:'冰淇淋车', i:'🍦', job:'我的车顶有个大甜筒，车里卖冰凉的冰淇淋。'},
+      {id:'carrier', e:'Car transporter', z:'运车卡车', i:'🚚', job:'我的车身像一座小停车场，能带好多汽车一起走。'},
+      {id:'food', e:'Food truck', z:'餐车', i:'🍔', job:'我的车里有个小厨房，打开窗户就能卖午餐。'},
     ]
   },
   greetings:{
@@ -273,4 +321,36 @@ function allViews() {
     if(word && !views[word.key]) views[word.key]={label:word.label,at:Date.parse(old.date+'T12:00')||0,count:1};
   }
   return views;
+}
+
+// A group is a view of existing words, so a quiz never creates a second progress key.
+const collections={
+  cars:{
+    family:['🚗 出游','car suv pickup convertible camper race'],
+    ride:['🚌 载客','bus school double coach taxi van'],
+    help:['🚒 服务','police fire ambulance tow sweeper garbage'],
+    delivery:['📦 运送','truck tanker mail icecream food carrier']
+  },
+  construction:{
+    dig:['⛏️ 挖土','excavator dozer loader drill backhoe breaker'],
+    road:['🛣️ 修路','roller paver grader milling water liner'],
+    build:['🏗️ 建楼','crane tower scissor bucket pump pile'],
+    haul:['📦 搬运','dump mixer forklift flatbed log tele']
+  },
+  animals:{
+    farm:['🐮 身边','Cat Dog Rabbit Duck Pig Cow Horse Sheep Hamster Mouse Goat Chicken Rooster Goose Donkey'],
+    wild:['🦁 大个子','Lion Elephant Tiger Giraffe Zebra Rhino Hippo Camel Kangaroo Gorilla Leopard Bear'],
+    woods:['🌳 林间','Monkey Panda Fox Wolf Deer Koala Squirrel Hedgehog Bat Snake Lizard'],
+    water:['🐬 水边','Frog Fish Crocodile Turtle Crab Whale Dolphin Shark Octopus Squid Seal Jellyfish Lobster Shrimp'],
+    birds:['🦉 鸟类','Bird Penguin Owl Eagle Parrot Peacock Flamingo Swan'],
+    tiny:['🐝 小不点','Butterfly Bee Snail Ant Ladybug Spider']
+  }
+};
+function collection(topic,group){
+  const {words,label}=topics[topic];
+  const groups=collections[topic];
+  if(!groups || !Object.hasOwn(groups,group)) return {words,label,group:''};
+  const [name,ids]=groups[group];
+  const members=new Set(ids.split(' '));
+  return {words:words.filter(w=>members.has(w.id||w.e)),label:label+' · '+name,group};
 }

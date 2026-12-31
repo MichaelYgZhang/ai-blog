@@ -2,11 +2,18 @@ function readWord(w){
   if(w.topic==='zh3') say(w.e);
   else say(w.e,w.z);
 }
-function cards(topic,start=0){
+function cards(topic,start=0,filter){
   if(!Object.hasOwn(topics,topic)) return home();
-  const {label,words}=topics[topic], site=playgrounds[topic], lang=words[0].subject;
+  const {label,words,group}=collection(topic,filter);
+  const site=playgrounds[topic], lang=words[0].subject;
+  const suffix=group?'/'+group:'';
+  const listenLink='#quiz/'+topic+(group?'/listen'+suffix:'');
+  const filters=site?['',...Object.keys(collections[topic])].map(key=>{
+    const name=key?collections[topic][key][0]:'全部';
+    return `<a href="#${topic}${key?'/'+key:''}" ${key===group?'aria-current="true"':''}>${name}</a>`;
+  }).join(''):'';
   let index=0;
-  app.innerHTML=header(site?.title||label,site?'home':lang,`<a class="pill" href="#quiz/${topic}">🎧 ${site?.quiz||'抽检'}</a>`)+
+  app.innerHTML=header(site?.title||label,site?'home':lang,`<a class="pill" href="${listenLink}">🎧 ${site?.quiz||'抽检'}</a>`)+
     `<section class="stage ${site?.scene||''}">
       <button class="arrow" id="prev" aria-label="上一个">‹</button>
       <button id="picture" aria-label="点图听发音"></button>
@@ -18,11 +25,12 @@ function cards(topic,start=0){
     </section>
     <div class="bar"><h2>${site?.list||'点一点'}</h2><div class="actions">
     ${lang==='en'?'<button id="zhOnly" class="pill">只听中文</button>':''}
-    <a class="pill" href="#match/${topic}">🧩 配对</a></div></div>
-    <div class="garage ${topic==='construction'?'machines':''}">${words.map(w=>`<button>${illustration(w)}${site?w.z:w.e}</button>`).join('')}</div>
+    <a class="pill" href="#match/${topic}${suffix}">🧩 配对</a></div></div>
+    ${site?`<nav class="collection-tabs" aria-label="选择分类">${filters}</nav>`:''}
+    <div class="garage">${words.map(w=>`<button>${illustration(w)}${site?w.z:w.e}</button>`).join('')}</div>
     <div class="actions">${site?'<button class="pill" id="enOnly">🔊 只听英文</button>':''}
-    <a class="primary" href="#quiz/${topic}">🎧 听音选图</a>
-    <a class="pill" href="#quiz/${topic}/text">🎯 看图选词</a></div>`;
+    <a class="primary" href="${listenLink}">🎧 听音选图</a>
+    <a class="pill" href="#quiz/${topic}/text${suffix}">🎯 看图选词</a></div>`;
   const tiles=[...app.querySelectorAll('.garage button')];
   function listen(){
     const w=words[index];
@@ -129,17 +137,18 @@ function sampleMenu(){
     <a href="#quiz/sample"><span class="emoji">🌍</span>全部英语 · ${vocabulary.filter(w=>w.subject==='en').length}</a>
     </div><div class="actions"><a href="#review" class="pill">到期复习</a><a class="pill" href="#report">📊 家长报表</a></div></section>`;
 }
-function quiz(topic,mode){
+function quiz(topic,mode,filter){
   if(topic==='math') return mathPractice(mode);
   if(topic==='robot') return robotPractice();
   const sample=topic==='sample',seen=topic==='seen',due=topic?.startsWith('review-');
   const mixed=sample||seen||due;
   if(!mixed && !Object.hasOwn(topics,topic)) return home();
+  const scope=mixed?null:collection(topic,filter);
   const words=sample?vocabulary.filter(w=>w.subject==='en'):seen?seenEnglish():
-    due?reviewWords().filter(w=>w.subject===topic.slice(7)):topics[topic].words;
+    due?reviewWords().filter(w=>w.subject===topic.slice(7)):scope.words;
   if(!words.length) return due?review():sampleMenu();
-  const title=sample?'全部英语':seen?'已学词':due?'到期复习':topics[topic].label;
-  const back=sample||seen?'sample':due?'review':playgrounds[topic]?topic:'cards/'+topic;
+  const title=sample?'全部英语':seen?'已学词':due?'到期复习':scope.label;
+  const back=sample||seen?'sample':due?'review':collectionBack(topic,scope.group);
   const selected=(due?words:shuffled(words)).slice(0,grade<3?3:5);
   const questions=selected.map(w=>wordQuestion(w,mode==='text',mixed?undefined:words));
   runPractice(title,mode==='text'?'看图选词':'听音选图',questions,back);
@@ -197,17 +206,22 @@ function result(round,back){
     <div class="actions"><button class="primary" id="again">再玩一次</button><a class="pill" href="#home">🏠 首页</a></div></section>`;
   $('again').onclick=route;
 }
-function matching(topic){
+function collectionBack(topic,group){
+  if(!playgrounds[topic]) return 'cards/'+topic;
+  return group?topic+'/'+group:topic;
+}
+function matching(topic,filter){
   if(!Object.hasOwn(topics,topic)) return home();
   const images=new Set();
-  const words=shuffled(topics[topic].words).filter(w=>{
+  const scope=collection(topic,filter);
+  const words=shuffled(scope.words).filter(w=>{
     const id=w.id||w.i;
     if(images.has(id)) return false;
     images.add(id);
     return true;
   }).slice(0,grade<3?3:5);
-  const back=playgrounds[topic]?topic:'cards/'+topic;
-  const round=Progress.start(words[0].subject,topics[topic].label,'配对',words.length,grade);
+  const back=collectionBack(topic,scope.group);
+  const round=Progress.start(words[0].subject,scope.label,'配对',words.length,grade);
   const right=shuffled(words);
   let active=null, pairs=0;
   app.innerHTML=header('找朋友',back,'<span></span>')+`<div class="panel"><p id="hint">先点图片，再选右边的词</p>

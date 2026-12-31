@@ -91,14 +91,14 @@ function route(){
   cleanup?.();
   cleanup=null;
   stopVoice();
-  const [page,arg,mode]=location.hash.slice(1).split('/');
+  const [page,arg,mode,group]=location.hash.slice(1).split('/');
   document.body.dataset.page=page||'home';
   const pages={
     home,awards,sample:sampleMenu,en:()=>language('en'),zh:()=>language('zh'),
-    cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode),match:()=>matching(arg),review,report,
+    cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode,group),match:()=>matching(arg,mode),review,report,
     math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily
   };
-  if(Object.hasOwn(playgrounds,page)) cards(page,arg);
+  if(Object.hasOwn(playgrounds,page)) cards(page,0,arg);
   else if(Object.hasOwn(pages,page)) pages[page](); else home();
   if($('grade')) $('grade').onchange=e=>{grade=Number(e.target.value);Progress.write('zz.grade',grade);route();};
   document.title=page && page!=='home' ? app.querySelector('h1').textContent+' · 壮壮成长乐园' : '壮壮成长乐园';

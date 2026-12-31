@@ -90,8 +90,8 @@ test('math generators always supply distinct options and a valid correct answer'
 
 test('car and animal games draw only from their own collections and reuse vocabulary records',()=>{
   const run=setup();
-  assert.equal(run('topics.cars.words.length'),12);
-  assert.equal(run('topics.animals.words.length'),30);
+  assert.equal(run('topics.cars.words.length'),24);
+  assert.equal(run('topics.animals.words.length'),66);
   assert.ok(run('topics.cars.words.every(w=>w.job && !constructionVehicles.includes(w) && !vehicleArt(w.id).includes("undefined"))'));
   assert.ok(run('topics.animals.words.every(w=>w.fact)'));
   assert.ok(run(`Object.keys(playgrounds).every(key=>{
@@ -106,4 +106,34 @@ test('car and animal games draw only from their own collections and reuse vocabu
   assert.equal(run('Progress.views()["vehicles:Car"].count'),1);
   assert.equal(run('Progress.history(Progress.rounds()).get("vehicles:Car").length'),1);
   assert.equal(run('seenEnglish().length'),1);
+});
+
+test('each themed card belongs to one group, including distinct vehicle artwork',()=>{
+  const run=setup();
+  assert.equal(run('constructionVehicles.length'),24);
+  assert.ok(run('constructionVehicles.every(w=>w.job)'));
+  assert.equal(run('new Set([...constructionVehicles,...roadVehicles].map(w=>vehicleArt(w.id))).size'),48);
+  for(const topic of ['cars','construction','animals']){
+    assert.ok(run(`(()=>{
+      const topic='${topic}';
+      const grouped=Object.keys(collections[topic]).flatMap(group=>{
+        const {words}=collection(topic,group);
+        if(words.length<5 || words.length!==collections[topic][group][1].split(' ').length) throw Error(group);
+        return words;
+      });
+      return grouped.length===topics[topic].words.length && topics[topic].words.every(w=>grouped.includes(w));
+    })()`),topic);
+  }
+});
+
+test('subgroup quizzes use only the selected cards and return to the selected group',()=>{
+  const run=setup();
+  run('let captured; runPractice=(title,mode,questions,back)=>{captured={questions,back}}');
+  assert.ok(run(`Object.keys(collections).every(topic=>Object.keys(collections[topic]).every(group=>{
+    const {words}=collection(topic,group);
+    quiz(topic,'listen',group);
+    return captured.back===topic+'/'+group && captured.questions.length===3 &&
+      captured.questions.every(q=>words.includes(byKey.get(q.key)) &&
+        q.options.every(o=>words.some(w=>w.label===o.label)));
+  }))`));
 });
