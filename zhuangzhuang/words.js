@@ -1,0 +1,267 @@
+const CATEGORIES = {
+  animals:{
+    label:'动物朋友',
+    words:[
+      {e:'Cat',        z:'猫咪',   p:'[kæt]',          i:'🐱'},
+      {e:'Dog',        z:'狗狗',   p:'[dɔɡ]',          i:'🐶'},
+      {e:'Bear',       z:'熊熊',   p:'[bɛr]',          i:'🐻'},
+      {e:'Rabbit',     z:'兔子',   p:'[ˈræbɪt]',       i:'🐰'},
+      {e:'Frog',       z:'青蛙',   p:'[frɔɡ]',         i:'🐸'},
+      {e:'Lion',       z:'狮子',   p:'[ˈlaɪən]',       i:'🦁'},
+      {e:'Elephant',   z:'大象',   p:'[ˈɛlɪfənt]',     i:'🐘'},
+      {e:'Duck',       z:'鸭子',   p:'[dʌk]',          i:'🦆'},
+      {e:'Fish',       z:'鱼儿',   p:'[fɪʃ]',          i:'🐠'},
+      {e:'Penguin',    z:'企鹅',   p:'[ˈpɛŋɡwɪn]',     i:'🐧'},
+      {e:'Pig',        z:'小猪',   p:'[pɪɡ]',          i:'🐷'},
+      {e:'Cow',        z:'奶牛',   p:'[kaʊ]',          i:'🐮'},
+      {e:'Horse',      z:'马儿',   p:'[hɔːrs]',        i:'🐴'},
+      {e:'Sheep',      z:'绵羊',   p:'[ʃiːp]',         i:'🐑'},
+      {e:'Monkey',     z:'猴子',   p:'[ˈmʌŋki]',       i:'🐒'},
+      {e:'Tiger',      z:'老虎',   p:'[ˈtaɪɡər]',      i:'🐯'},
+      {e:'Panda',      z:'熊猫',   p:'[ˈpændə]',       i:'🐼'},
+      {e:'Giraffe',    z:'长颈鹿', p:'[dʒɪˈræf]',      i:'🦒'},
+      {e:'Crocodile',  z:'鳄鱼',   p:'[ˈkrɒkədaɪl]',   i:'🐊'},
+      {e:'Turtle',     z:'乌龟',   p:'[ˈtɜːrtl]',      i:'🐢'},
+      {e:'Bird',       z:'小鸟',   p:'[bɜːrd]',        i:'🐦'},
+      {e:'Butterfly',  z:'蝴蝶',   p:'[ˈbʌtərflaɪ]',   i:'🦋'},
+      {e:'Bee',        z:'小蜜蜂', p:'[biː]',           i:'🐝'},
+      {e:'Snail',      z:'蜗牛',   p:'[sneɪl]',        i:'🐌'},
+      {e:'Crab',       z:'螃蟹',   p:'[kræb]',         i:'🦀'},
+      {e:'Whale',      z:'鲸鱼',   p:'[weɪl]',         i:'🐳'},
+      {e:'Fox',        z:'狐狸',   p:'[fɒks]',         i:'🦊'},
+      {e:'Wolf',       z:'大灰狼', p:'[wʊlf]',         i:'🐺'},
+      {e:'Deer',       z:'小鹿',   p:'[dɪər]',         i:'🦌'},
+      {e:'Koala',      z:'考拉',   p:'[koʊˈɑːlə]',     i:'🐨'},
+    ]
+  },
+  fruits:{
+    label:'美味水果',
+    words:[
+      {e:'Apple',      z:'苹果',   p:'[ˈæpəl]',         i:'🍎'},
+      {e:'Banana',     z:'香蕉',   p:'[bəˈnɑːnə]',      i:'🍌'},
+      {e:'Orange',     z:'橘子',   p:'[ˈɔrɪndʒ]',       i:'🍊'},
+      {e:'Grape',      z:'葡萄',   p:'[ɡreɪp]',         i:'🍇'},
+      {e:'Strawberry', z:'草莓',   p:'[ˈstrɔːbɛri]',    i:'🍓'},
+      {e:'Watermelon', z:'西瓜',   p:'[ˈwɔːtərˌmɛlən]', i:'🍉'},
+      {e:'Peach',      z:'桃子',   p:'[piːtʃ]',         i:'🍑'},
+      {e:'Mango',      z:'芒果',   p:'[ˈmæŋɡoʊ]',       i:'🥭'},
+      {e:'Lemon',      z:'柠檬',   p:'[ˈlɛmən]',        i:'🍋'},
+      {e:'Kiwi',       z:'猕猴桃', p:'[ˈkiːwiː]',       i:'🥝'},
+      {e:'Cherry',     z:'樱桃',   p:'[ˈtʃɛri]',        i:'🍒'},
+      {e:'Pineapple',  z:'菠萝',   p:'[ˈpaɪnæpəl]',     i:'🍍'},
+      {e:'Pear',       z:'梨子',   p:'[pɛr]',           i:'🍐'},
+      {e:'Coconut',    z:'椰子',   p:'[ˈkoʊkənʌt]',     i:'🥥'},
+      {e:'Blueberry',  z:'蓝莓',   p:'[ˈbluːbɛri]',     i:'🫐'},
+      {e:'Melon',      z:'哈密瓜', p:'[ˈmɛlən]',        i:'🍈'},
+      {e:'Avocado',    z:'牛油果', p:'[ˌævəˈkɑːdoʊ]',   i:'🥑'},
+      {e:'Tomato',     z:'番茄',   p:'[təˈmeɪtoʊ]',     i:'🍅'},
+    ]
+  },
+  colors:{
+    label:'美丽颜色',
+    words:[
+      {e:'Red',        z:'红色',   p:'[rɛd]',       i:'🔴'},
+      {e:'Orange',     z:'橙色',   p:'[ˈɔrɪndʒ]',  i:'🟠'},
+      {e:'Yellow',     z:'黄色',   p:'[ˈjɛloʊ]',   i:'🟡'},
+      {e:'Green',      z:'绿色',   p:'[ɡriːn]',    i:'🟢'},
+      {e:'Blue',       z:'蓝色',   p:'[bluː]',     i:'🔵'},
+      {e:'Purple',     z:'紫色',   p:'[ˈpɜːrpəl]', i:'🟣'},
+      {e:'Pink',       z:'粉色',   p:'[pɪŋk]',     i:'🩷'},
+      {e:'Brown',      z:'棕色',   p:'[braʊn]',    i:'🟤'},
+      {e:'Black',      z:'黑色',   p:'[blæk]',     i:'⚫'},
+      {e:'White',      z:'白色',   p:'[waɪt]',     i:'⚪'},
+      {e:'Grey',       z:'灰色',   p:'[ɡreɪ]',     i:'🩶'},
+      {e:'Gold',       z:'金色',   p:'[ɡoʊld]',    i:'🥇'},
+      {e:'Silver',     z:'银色',   p:'[ˈsɪlvər]',  i:'🥈'},
+      {e:'Sky blue',   z:'天蓝色', p:'[skaɪ bluː]',i:'🩵'},
+      {e:'Light green',z:'浅绿色', p:'[laɪt ɡriːn]',i:'💚'},
+      {e:'Dark blue',  z:'深蓝色', p:'[dɑːrk bluː]',i:'🔷'},
+      {e:'Rainbow',    z:'彩虹色', p:'[ˈreɪnboʊ]', i:'🌈'},
+    ]
+  },
+  numbers:{
+    label:'数字游戏',
+    words:[
+      {e:'One',        z:'一',   p:'[wʌn]',       i:'1️⃣'},
+      {e:'Two',        z:'二',   p:'[tuː]',       i:'2️⃣'},
+      {e:'Three',      z:'三',   p:'[θriː]',      i:'3️⃣'},
+      {e:'Four',       z:'四',   p:'[fɔːr]',      i:'4️⃣'},
+      {e:'Five',       z:'五',   p:'[faɪv]',      i:'5️⃣'},
+      {e:'Six',        z:'六',   p:'[sɪks]',      i:'6️⃣'},
+      {e:'Seven',      z:'七',   p:'[ˈsɛvən]',    i:'7️⃣'},
+      {e:'Eight',      z:'八',   p:'[eɪt]',       i:'8️⃣'},
+      {e:'Nine',       z:'九',   p:'[naɪn]',      i:'9️⃣'},
+      {e:'Ten',        z:'十',   p:'[tɛn]',       i:'🔟'},
+      {e:'Eleven',     z:'十一', p:'[ˈɪlɛvən]',   i:'1️⃣1️⃣'},
+      {e:'Twelve',     z:'十二', p:'[twɛlv]',     i:'1️⃣2️⃣'},
+      {e:'Twenty',     z:'二十', p:'[ˈtwɛnti]',   i:'2️⃣0️⃣'},
+      {e:'Hundred',    z:'一百', p:'[ˈhʌndrəd]',  i:'💯'},
+      {e:'First',      z:'第一', p:'[fɜːrst]',    i:'🥇'},
+      {e:'Second',     z:'第二', p:'[ˈsɛkənd]',   i:'🥈'},
+      {e:'Third',      z:'第三', p:'[θɜːrd]',     i:'🥉'},
+      {e:'Big',        z:'大',   p:'[bɪɡ]',       i:'🐘'},
+      {e:'Small',      z:'小',   p:'[smɔːl]',     i:'🐭'},
+      {e:'Many',       z:'很多', p:'[ˈmɛni]',     i:'🍇'},
+      {e:'Few',        z:'很少', p:'[fjuː]',      i:'🍒'},
+    ]
+  },
+  body:{
+    label:'我的身体',
+    words:[
+      {e:'Head',       z:'头',   p:'[hɛd]',       i:'👤'},
+      {e:'Eyes',       z:'眼睛', p:'[aɪz]',       i:'👀'},
+      {e:'Nose',       z:'鼻子', p:'[noʊz]',      i:'👃'},
+      {e:'Mouth',      z:'嘴巴', p:'[maʊθ]',      i:'👄'},
+      {e:'Ear',        z:'耳朵', p:'[ɪr]',        i:'👂'},
+      {e:'Hand',       z:'手',   p:'[hænd]',      i:'🖐️'},
+      {e:'Foot',       z:'脚',   p:'[fʊt]',       i:'🦶'},
+      {e:'Arm',        z:'手臂', p:'[ɑːrm]',      i:'💪'},
+      {e:'Leg',        z:'腿',   p:'[lɛɡ]',       i:'🦵'},
+      {e:'Teeth',      z:'牙齿', p:'[tiːθ]',      i:'🦷'},
+      {e:'Hair',       z:'头发', p:'[hɛr]',       i:'💇'},
+      {e:'Face',       z:'脸',   p:'[feɪs]',      i:'🙂'},
+      {e:'Finger',     z:'手指', p:'[ˈfɪŋɡər]',   i:'👆'},
+      {e:'Thumb',      z:'大拇指',p:'[θʌm]',      i:'👍'},
+      {e:'Back',       z:'背',   p:'[bæk]',       i:'🧍'},
+      {e:'Belly',      z:'肚子', p:'[ˈbɛli]',     i:'🫃'},
+      {e:'Shoulder',   z:'肩膀', p:'[ˈʃoʊldər]',  i:'🤷'},
+      {e:'Knee',       z:'膝盖', p:'[niː]',       i:'🧎'},
+      {e:'Tongue',     z:'舌头', p:'[tʌŋ]',       i:'👅'},
+      {e:'Cheek',      z:'脸颊', p:'[tʃiːk]',     i:'😄'},
+      {e:'Heart',      z:'心脏', p:'[hɑːrt]',     i:'❤️'},
+    ]
+  },
+  family:{
+    label:'我的家人',
+    words:[
+      {e:'Mama',       z:'妈妈',   p:'[ˈmɑːmə]',   i:'👩'},
+      {e:'Dada',       z:'爸爸',   p:'[ˈdɑːdə]',   i:'👨'},
+      {e:'Baby',       z:'宝宝',   p:'[ˈbeɪbi]',   i:'👶'},
+      {e:'Grandma',    z:'奶奶',   p:'[ˈɡrænmɑː]', i:'👵'},
+      {e:'Grandpa',    z:'爷爷',   p:'[ˈɡrænpɑː]', i:'👴'},
+      {e:'Brother',    z:'哥哥',   p:'[ˈbrʌðər]',  i:'👦'},
+      {e:'Sister',     z:'姐姐',   p:'[ˈsɪstər]',  i:'👧'},
+      {e:'Family',     z:'家庭',   p:'[ˈfæmɪli]',  i:'👨‍👩‍👧'},
+      {e:'Uncle',      z:'叔叔',   p:'[ˈʌŋkəl]',   i:'🧔'},
+      {e:'Aunt',       z:'阿姨',   p:'[ænt]',      i:'👩‍🦰'},
+      {e:'Cousin',     z:'表弟',   p:'[ˈkʌzən]',   i:'🧒'},
+      {e:'Son',        z:'儿子',   p:'[sʌn]',      i:'👦‍'},
+      {e:'Daughter',   z:'女儿',   p:'[ˈdɔːtər]',  i:'👨‍👧'},
+      {e:'Boy',        z:'男孩',   p:'[bɔɪ]',      i:'🧑'},
+      {e:'Girl',       z:'女孩',   p:'[ɡɜːrl]',    i:'👒'},
+      {e:'Child',      z:'孩子',   p:'[tʃaɪld]',   i:'🧒'},
+      {e:'Friend',     z:'朋友',   p:'[frɛnd]',    i:'🤝'},
+      {e:'Teacher',    z:'老师',   p:'[ˈtiːtʃər]', i:'👩‍🏫'},
+      {e:'Doctor',     z:'医生',   p:'[ˈdɒktər]',  i:'👨‍⚕️'},
+      {e:'Home',       z:'家',     p:'[hoʊm]',     i:'🏠'},
+    ]
+  },
+  vehicles:{
+    label:'交通工具',
+    words:[
+      {e:'School bus',   z:'校车',    p:'[skuːl bʌs]',          i:'🚍'},
+      {e:'Car',          z:'小汽车',  p:'[kɑːr]',               i:'🚗'},
+      {e:'Bus',          z:'公交车',  p:'[bʌs]',                i:'🚌'},
+      {e:'Truck',        z:'卡车',    p:'[trʌk]',               i:'🚚'},
+      {e:'Fire truck',   z:'消防车',  p:'[ˈfaɪər trʌk]',        i:'🚒'},
+      {e:'Ambulance',    z:'救护车',  p:'[ˈæmbjʊləns]',         i:'🚑'},
+      {e:'Police car',   z:'警察车',  p:'[pəˈliːs kɑːr]',       i:'🚓'},
+      {e:'Tractor',      z:'拖拉机',  p:'[ˈtræktər]',           i:'🚜'},
+      {e:'Train',        z:'火车',    p:'[treɪn]',              i:'🚂'},
+      {e:'Bicycle',      z:'自行车',  p:'[ˈbaɪsɪkəl]',          i:'🚲'},
+      {e:'Motorcycle',   z:'摩托车',  p:'[ˈmoʊtərˌsaɪkəl]',    i:'🏍️'},
+      {e:'Helicopter',   z:'直升机',  p:'[ˈhɛlɪˌkɑːptər]',     i:'🚁'},
+      {e:'Airplane',     z:'飞机',    p:'[ˈɛrpleɪn]',           i:'✈️'},
+      {e:'Rocket',       z:'火箭',    p:'[ˈrɒkɪt]',             i:'🚀'},
+      {e:'Ship',         z:'轮船',    p:'[ʃɪp]',                i:'🚢'},
+      {e:'Submarine',    z:'潜水艇',  p:'[ˈsʌbməriːn]',         i:'🌊'},
+      {e:'Taxi',         z:'出租车',  p:'[ˈtæksi]',             i:'🚕'},
+      {e:'Van',          z:'面包车',  p:'[væn]',                i:'🚐'},
+      {e:'Garbage truck',z:'垃圾车',  p:'[ˈɡɑːrbɪdʒ trʌk]',   i:'🚛'},
+      {e:'Scooter',      z:'滑板车',  p:'[ˈskuːtər]',           i:'🛴'},
+      {e:'Cable car',    z:'缆车',    p:'[ˈkeɪbəl kɑːr]',       i:'🚡'},
+      {e:'Sailboat',     z:'帆船',    p:'[ˈseɪlboʊt]',          i:'⛵'},
+      {e:'Hot air balloon',  z:'热气球',  p:'[hɑːt ɛr bəˈluːn]',        i:'🎈'},
+      ...constructionVehicles,
+    ]
+  },
+  greetings:{
+    label:'打招呼',
+    words:[
+      {e:'Hello',          z:'你好',     p:'[həˈloʊ]',         i:'👋'},
+      {e:'Good morning',   z:'早上好',   p:'[ɡʊd ˈmɔːrnɪŋ]',  i:'🌅'},
+      {e:'Good afternoon', z:'下午好',   p:'[ɡʊd ˌæftərˈnuːn]',i:'☀️'},
+      {e:'Good evening',   z:'晚上好',   p:'[ɡʊd ˈiːvnɪŋ]',   i:'🌆'},
+      {e:'Good night',     z:'晚安',     p:'[ɡʊd naɪt]',      i:'🌙'},
+      {e:'Thank you',      z:'谢谢你',   p:'[θæŋk juː]',      i:'🙏'},
+      {e:'Please',         z:'请',       p:'[pliːz]',         i:'🤲'},
+      {e:'I love you',     z:'我爱你',   p:'[aɪ lʌv juː]',    i:'🥰'},
+      {e:'Bye bye',        z:'再见',     p:'[baɪ baɪ]',       i:'🙌'},
+      {e:'Very good',      z:'非常好',   p:'[ˈvɛri ɡʊd]',     i:'👍'},
+      {e:'Sorry',          z:'对不起',   p:'[ˈsɒri]',         i:'😔'},
+      {e:'No problem',     z:'没问题',   p:'[noʊ ˈprɒbləm]',  i:'😄'},
+      {e:'Come on',        z:'加油',     p:'[kʌm ɒn]',        i:'💪'},
+      {e:'Wow',            z:'哇',       p:'[waʊ]',           i:'😲'},
+      {e:'Happy',          z:'开心',     p:'[ˈhæpi]',         i:'😊'},
+      {e:'I am hungry',    z:'我饿了',   p:'[aɪ æm ˈhʌŋɡri]', i:'😋'},
+      {e:'I am tired',     z:'我累了',   p:'[aɪ æm ˈtaɪərd]', i:'😴'},
+      {e:'Help me',        z:'帮帮我',   p:'[hɛlp miː]',      i:'🆘'},
+      {e:'Let us go',      z:'走吧',     p:'[lɛt ʌs ɡoʊ]',   i:'🏃'},
+      {e:'Very cute',      z:'好可爱',   p:'[ˈvɛri kjuːt]',   i:'🥹'},
+    ]
+  }
+};
+
+// Eight graded listening sets, plus the original topic library.
+const grades = ['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级'];
+const listening = [
+  ['身边的东西','Milk 牛奶 🥛|Water 水 💧|Bread 面包 🍞|Egg 鸡蛋 🥚|Rice 米饭 🍚|Ball 球 ⚽|Book 书 📖|Shoes 鞋子 👟|Hat 帽子 🧢|Bed 床 🛏️'],
+  ['动起来','Run 跑步 🏃|Swim 游泳 🏊|Dance 跳舞 💃|Sleep 睡觉 😴|Eat 吃 🍽️|Sing 唱歌 🎤|Clap 拍手 👏|Read 阅读 📖|Wash your hands 洗手 🧼|Ride a bike 骑车 🚴'],
+  ['天气与心情','Sunny 晴天 ☀️|Rainy 雨天 🌧️|Cloudy 多云 ☁️|Snowy 下雪 🌨️|Windy 刮风 🌬️|Hot 热 🥵|Cold 冷 🥶|Sad 伤心 😢|Angry 生气 😡|Scared 害怕 😨'],
+  ['我的教室','Pencil 铅笔 ✏️|School 学校 🏫|Backpack 书包 🎒|Chair 椅子 🪑|Clock 钟 🕰️|Ruler 尺子 📏|Scissors 剪刀 ✂️|Crayon 蜡笔 🖍️|Notebook 笔记本 📒|Door 门 🚪'],
+  ['周末活动','Play football 踢足球 ⚽|Play the piano 弹钢琴 🎹|Go fishing 钓鱼 🎣|Fly a kite 放风筝 🪁|Draw a picture 画画 🎨|Take a photo 拍照 📷|Water the plants 浇花 🪴|Make a cake 做蛋糕 🎂|Walk the dog 遛狗 🦮|Go camping 露营 ⛺'],
+  ['城市之旅','Hospital 医院 🏥|Bank 银行 🏦|Post office 邮局 🏣|Hotel 酒店 🏨|Station 车站 🚉|Airport 机场 🛫|Bridge 桥 🌉|Castle 城堡 🏰|Theater 剧院 🎭|Stadium 体育场 🏟️'],
+  ['探索自然','Mountain 高山 ⛰️|Forest 森林 🌲|Ocean 海洋 🌊|Desert 沙漠 🏜️|Island 岛屿 🏝️|Volcano 火山 🌋|Earth 地球 🌏|Moon 月亮 🌙|Star 星星 ⭐|Lightning 闪电 ⚡'],
+  ['听懂句子','The sun is rising. 太阳升起来了 🌅|The plane is landing. 飞机正在降落 🛬|The baby is crying. 宝宝在哭 😭|It is raining. 正在下雨 🌧️|The flowers are blooming. 花开了 🌸|The train is leaving. 火车要开了 🚆|The leaves are falling. 树叶落下来了 🍂|It is half past six. 六点半了 🕡|The birds are flying. 鸟儿在飞 🕊️|We built a snowman. 我们堆了雪人 ⛄']
+];
+function parseSet(text) {
+  return text.split('|').map(part=>{
+    const bits=part.split(' ');
+    const i=bits.pop(), z=bits.pop();
+    return {e:bits.join(' '),z,i};
+  });
+}
+listening.forEach(([label,text],n)=>CATEGORIES['level'+n]={label,words:parseSet(text)});
+const chineseSets = [
+  ['身体和家人','人 人 👤|口 嘴巴 👄|手 手 ✋|足 脚 🦶|耳 耳朵 👂|目 眼睛 👁️|爸 爸爸 👨|妈 妈妈 👩|牙 牙齿 🦷|心 爱心 ❤️'],
+  ['看图认字','日 太阳 ☀️|月 月亮 🌙|山 大山 ⛰️|水 水滴 💧|火 火焰 🔥|木 木头 🪵|花 花朵 🌷|云 白云 ☁️|雨 下雨 🌧️|星 星星 ⭐'],
+  ['动物识字','马 小马 🐴|牛 黄牛 🐮|羊 绵羊 🐑|鱼 小鱼 🐟|鸟 小鸟 🐦|虫 毛毛虫 🐛|兔 兔子 🐰|狗 小狗 🐶|猫 小猫 🐱|象 大象 🐘'],
+  ['拼音小屋','车 chē 🚗|树 shù 🌳|书 shū 📖|鸟 niǎo 🐦|米 mǐ 🍚|船 chuán ⛵|伞 sǎn ☂️|瓜 guā 🍉|门 mén 🚪|灯 dēng 💡'],
+  ['量词搭配','一辆 汽车 🚗|一匹 马 🐴|一条 鱼 🐟|一本 书 📕|一棵 树 🌳|一把 伞 ☂️|一双 鞋 👟|一朵 花 🌷|一座 山 ⛰️|一头 牛 🐮'],
+  ['词语搭配','清澈的 河水 💧|灿烂的 阳光 ☀️|蔚蓝的 天空 🌤️|弯弯的 月牙 🌙|茂密的 森林 🌲|香甜的 桃子 🍑|洁白的 雪花 ❄️|鲜艳的 花朵 🌺|陡峭的 山峰 ⛰️|可爱的 小猫 🐱'],
+  ['成语中的动物','守株待兔 树桩旁等兔子 🐇|画蛇添足 多此一举 🐍|对牛弹琴 说话不看对象 🐮|井底之蛙 见识有限 🐸|一马当先 走在最前面 🐴|亡羊补牢 出错后及时补救 🐑'],
+  ['古诗接句','举头望明月 低头思故乡 🌕|欲穷千里目 更上一层楼 🏯|春眠不觉晓 处处闻啼鸟 🐦|孤舟蓑笠翁 独钓寒江雪 🎣|野火烧不尽 春风吹又生 🌱|两岸猿声啼不住 轻舟已过万重山 ⛵']
+];
+const topics={...CATEGORIES};
+chineseSets.forEach(([label,text],n)=>topics['zh'+n]={label,words:parseSet(text)});
+for (const [topic,group] of Object.entries(topics)) {
+  group.words.forEach(word=>{
+    word.subject=topic.startsWith('zh')?'zh':'en';
+    word.topic=topic;
+    word.key=topic+':'+word.e;
+    word.label=word.e+' · '+word.z;
+  });
+}
+// The dedicated garage and the original vehicles tab share progress.
+topics.construction={label:'工程车',words:constructionVehicles};
+const vocabulary=Object.values(topics).filter(t=>t!==topics.construction).flatMap(t=>t.words);
+const byKey=new Map(vocabulary.map(w=>[w.key,w]));
+function allViews() {
+  const views=Progress.views();
+  for(const old of Progress.read('babyEnglishLog_v2',[])) {
+    const word=vocabulary.find(w=>w.subject==='en' && w.z===old.zh &&
+      (w.e===old.en || (old.en==='Hot balloon' && w.e==='Hot air balloon')));
+    if(word && !views[word.key]) views[word.key]={label:word.label,at:Date.parse(old.date+'T12:00')||0,count:1};
+  }
+  return views;
+}

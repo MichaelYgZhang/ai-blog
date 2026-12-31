@@ -1,0 +1,106 @@
+const app=document.querySelector('#app');
+const subjects={en:'英语',zh:'中文',math:'数学',robot:'机器人'};
+const $=id=>document.getElementById(id);
+const escapeText=value=>String(value).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const pick=list=>list[Math.floor(Math.random()*list.length)];
+function shuffled(list) {
+  const copy=[...list];
+  for(let n=copy.length-1;n>0;n--){
+    const i=Math.floor(Math.random()*(n+1));
+    [copy[n],copy[i]]=[copy[i],copy[n]];
+  }
+  return copy;
+}
+let grade=Progress.read('zz.grade',1);
+if(!Number.isInteger(grade)||!grades[grade]) grade=1;
+let speechId=0, noticeTimer;
+function stopVoice() {
+  speechId++;
+  window.speechSynthesis?.cancel();
+}
+function say(...lines) {
+  stopVoice();
+  $('notice').textContent='';
+  const ticket=speechId;
+  const unavailable=()=>{
+    if(ticket!==speechId) return;
+    $('notice').textContent='语音暂不可用，请家长帮忙读题';
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>$('notice').textContent='',3500);
+  };
+  if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
+  function play() {
+    if(!lines.length || ticket!==speechId) return;
+    const line=lines.shift();
+    const msg=new SpeechSynthesisUtterance(line);
+    msg.lang=/[a-z]/i.test(line)&&!/[\u4e00-\u9fff]/.test(line)?'en-US':'zh-CN';
+    msg.rate=.84;
+    msg.onend=play;
+    msg.onerror=event=>{
+      if(event.error==='canceled'||event.error==='interrupted') return;
+      if(event.error==='not-allowed'&&ticket===speechId){
+        $('notice').textContent='点一下喇叭，再听一次';
+        noticeTimer=setTimeout(()=>$('notice').textContent='',3000);
+      }else unavailable();
+    };
+    speechSynthesis.speak(msg);
+  }
+  play();
+}
+function gradePicker(){
+  return `<select id="grade" aria-label="学习阶段">${grades.map((g,i)=>`<option value="${i}" ${grade===i?'selected':''}>${g}</option>`).join('')}</select>`;
+}
+function header(title,back='home',extra=gradePicker()){
+  return `<header><a class="pill" href="#${back}" aria-label="返回${back==='home'?'首页':''}">‹ <span>${back==='home'?'首页':'返回'}</span></a><h1>${title}</h1>${extra}</header>`;
+}
+function home(){
+  const stars=Progress.rounds().flatMap(r=>r.answers).filter(a=>a.ok).length;
+  const subtitles={en:'ABC',zh:'汉字',math:'123',robot:'→ ↑ →'};
+  app.innerHTML=`<header class="homebar"><a class="pill" href="#awards">⭐ ${stars}</a>
+    <div>${gradePicker()} <a class="pill" href="#report">📊 家长报表</a></div></header>
+    <section class="welcome"><span class="rainbow">🌈</span><h1>壮壮成长乐园</h1></section>
+    <nav class="worlds">${Object.keys(subjects).map(s=>`<a href="#${s}" class="world ${s}">
+      ${guide(s)}<strong>${subjects[s]}</strong><small>${subtitles[s]}</small></a>`).join('')}</nav>
+    <section class="extras"><a href="#construction" class="site">${vehicleArt('excavator')}<strong>工程车乐园</strong><b>›</b></a>
+    <a class="spot" href="#sample"><span>🎧</span><strong>词汇抽检</strong><b>›</b></a></section>
+    <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#review">🌱 复习一下</a></div>`;
+}
+function awards(){
+  const rounds=Progress.rounds();
+  app.innerHTML=header('我的贴纸','home','<span></span>')+`<div class="panel"><p>每次第一遍就答对，收集一颗星。集齐 3 颗星，点亮一张贴纸！</p><div class="stickers">${Object.keys(subjects).map(s=>{
+    const score=rounds.filter(r=>r.subject===s).flatMap(r=>r.answers).filter(a=>a.ok).length;
+    return `<a href="#${s}"><div style="opacity:${score>=3?1:.28}">${guide(s)}</div>${subjects[s]} ⭐ ${score}</a>`;
+  }).join('')}</div></div>`;
+}
+function language(subject) {
+  const en=subject==='en', level=en?'level'+grade:'zh'+grade;
+  const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level')):['zh0','zh1','zh2','zh3','zh4','zh5','zh6','zh7'].filter(k=>k!==level);
+  app.innerHTML=header(subjects[subject]+'乐园')+`<section class="feature ${subject}">${guide(subject)}
+    <div><h2>${topics[level].label}</h2><div class="actions"><a class="pill" href="#cards/${level}">🔊 学一学</a>
+    <a class="pill" href="#quiz/${level}">🎯 试一试</a></div></div></section>
+    <h2>${en?'主题词库':'其他阶段'}</h2><nav class="topics">${en?`<a href="#construction">${vehicleArt('excavator')}工程车</a>`:''}
+    ${list.map(k=>`<a href="#cards/${k}">${illustration(topics[k].words[0])}${topics[k].label}</a>`).join('')}</nav>
+    ${en?'<div class="actions"><a class="primary" href="#sample">🎧 词汇抽检</a></div>':''}`;
+}
+let cleanup;
+function route(){
+  clearTimeout(noticeTimer);
+  $('notice').textContent='';
+  cleanup?.();
+  cleanup=null;
+  stopVoice();
+  const [page,arg,mode]=location.hash.slice(1).split('/');
+  document.body.dataset.page=page||'home';
+  const pages={
+    home,awards,sample:sampleMenu,en:()=>language('en'),zh:()=>language('zh'),construction:()=>cards('construction'),
+    cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode),match:()=>matching(arg),review,report,
+    math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily
+  };
+  if(Object.hasOwn(pages,page)) pages[page](); else home();
+  if($('grade')) $('grade').onchange=e=>{grade=Number(e.target.value);Progress.write('zz.grade',grade);route();};
+  document.title=page && page!=='home' ? app.querySelector('h1').textContent+' · 壮壮成长乐园' : '壮壮成长乐园';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',stopVoice);
+route();

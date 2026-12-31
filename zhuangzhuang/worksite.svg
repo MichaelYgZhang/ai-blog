@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 380" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#97deff"/><stop offset=".8" stop-color="#e4fbff"/>
+    </linearGradient>
+    <g id="cloud" fill="white">
+      <path d="M0 38a18 18 0 0 1 20-20 29 29 0 0 1 55 4 20 20 0 0 1 31 16Z"/>
+      <rect y="35" width="106" height="9" rx="5"/>
+    </g>
+    <g id="cone" stroke="#a45126" stroke-linejoin="round" stroke-width="2.5">
+      <path fill="#ff7533" d="M-17 0L-4-43Q0-48 4-43L17 0Z"/>
+      <path fill="white" stroke="none" d="M-7-28H7L10-18H-10Z"/>
+      <rect x="-22" y="-5" width="44" height="8" fill="#ef632a" rx="3"/>
+    </g>
+    <g id="tree">
+      <rect x="-4" y="-25" width="8" height="30" fill="#927055"/>
+      <ellipse cy="-42" rx="21" ry="33" fill="#59bf94"/>
+      <path d="M0-69Q37-31 0-11Q-16-42 0-69" fill="#44af87"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1080V380H0Z"/>
+  <circle cx="947" cy="65" r="39" fill="#fff1a5" stroke="#fff5c5" stroke-width="10"/>
+  <use href="#cloud" x="-21" y="26"/><use href="#cloud" x="393" y="43"/>
+  <use href="#cloud" x="961" y="68"/><use href="#cloud" transform="translate(574 18) scale(.6)"/>
+  <g fill="#9ed9ed">
+    <path d="M0 283V168H45V220H87V300H421V237H459V187H492V238H527V303H802V209H872V243H899V182H936V161H987V202H1030V144H1080V300H0Z"/>
+    <path stroke="#cff1fa" stroke-width="10" stroke-dasharray="11 12" d="M18 187V258M475 200V254M948 176V240M968 176V240M1048 156V236M1069 156V236"/>
+  </g>
+  <path fill="#85d9b1" d="M0 246Q80 206 200 288Q387 318 526 252T810 259Q953 198 1080 234V319H0Z"/>
+  <path fill="#b1e391" d="M0 260Q131 243 268 290T580 262T863 266T1080 238V323H0Z"/>
+  <use href="#tree" x="60" y="289"/><use href="#tree" x="1012" y="274"/>
+  <use href="#tree" transform="translate(965 273) scale(.7)"/>
+  <path fill="#ffda89" d="M0 282Q270 310 502 281T1080 270V380H0Z"/>
+  <path fill="#f3b861" d="M0 334Q196 309 384 346T832 342T1080 322V380H0Z"/>
+  <path fill="none" stroke="#ffe3a8" stroke-width="7" stroke-linecap="round" d="M45 352h26m9 0h9m311-44h50m-24 10h42m370 40h56m16 0h12m98-61h26"/>
+  <use href="#cone" x="964" y="331"/><use href="#cone" transform="translate(513 314) scale(.7)"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 940" preserveAspectRatio="none">
+  <defs>
+    <g id="cloud" fill="white">
+      <path d="M0 60A38 38 0 0 1 43 22A55 55 0 0 1 146 44A33 33 0 0 1 200 60Z"/>
+      <rect y="54" width="200" height="19" rx="9"/>
+    </g>
+    <g id="flower" fill="white">
+      <circle cx="-9" r="8"/><circle cx="9" r="8"/><circle cy="-9" r="8"/><circle cy="9" r="8"/><circle fill="#ffb821" r="7"/>
+    </g>
+  </defs>
+  <use href="#cloud" x="-38" y="155"/><use href="#cloud" transform="translate(238 85) scale(.6)"/>
+  <use href="#cloud" x="1210" y="137"/><use href="#cloud" transform="translate(1040 210) scale(.5)"/>
+  <path d="M0 721Q133 683 363 792T900 800T1440 709V940H0Z" fill="#bcf0c8"/>
+  <path d="M0 810Q284 725 583 844T1101 849T1440 774V940H0Z" fill="#94dfac"/>
+  <use href="#flower" x="90" y="849"/><use href="#flower" x="1311" y="883"/>
+  <use href="#flower" transform="translate(171 884) scale(.7)"/><use href="#flower" transform="translate(1370 822) scale(.7)"/>
+</svg>
