@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 380" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b3e9ff"/><stop offset="1" stop-color="#f7ffde"/></linearGradient>
+    <g id="cloud" fill="#fff">
+      <circle cx="25" cy="25" r="20"/><circle cx="54" cy="15" r="31"/><circle cx="88" cy="29" r="17"/>
+      <rect y="24" width="106" height="23" rx="12"/>
+    </g>
+    <g id="tree">
+      <path d="M-9 0L-5-91H6L9 0Z" fill="#915134"/>
+      <ellipse cy="-116" rx="51" ry="81" fill="#49b67d"/>
+      <ellipse cx="-12" cy="-124" rx="41" ry="70" fill="#78cf85"/>
+      <path d="M0 -30V-151M0-85L-24-112M0-118L17-141" fill="none" stroke="#469766" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g id="flower" fill="white">
+      <circle r="7" cx="-7"/><circle r="7" cx="7"/><circle r="7" cy="7"/><circle r="7" cy="-7"/><circle r="6" fill="#ffb628"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1080V380H0Z"/>
+  <circle cx="929" cy="69" r="43" fill="#ffda64" stroke="#ffefaf" stroke-width="10"/>
+  <use href="#cloud" x="44" y="49"/><use href="#cloud" x="917" y="70"/><use href="#cloud" transform="translate(515 75) scale(.65)"/>
+  <path fill="#b0df9a" d="M0 233Q90 165 217 232T500 231T793 236T1080 209V380H0Z"/>
+  <path fill="#8cd28b" d="M0 258Q158 204 380 262T774 242T1080 265V380H0Z"/>
+  <use href="#tree" transform="translate(49 319) scale(.76)"/><use href="#tree" x="1025" y="270"/>
+  <use href="#tree" transform="translate(940 288) scale(.65)"/>
+  <path fill="#c4eb83" d="M0 311Q170 265 490 281T1080 262V380H0Z"/>
+  <path fill="#a6db65" d="M0 353Q255 313 509 355T1080 315V380H0Z"/>
+  <use href="#flower" x="93" y="336"/><use href="#flower" x="564" y="309"/><use href="#flower" x="930" y="330"/>
+  <use href="#flower" transform="translate(966 315) scale(.67)"/><use href="#flower" transform="translate(516 337) scale(.6)"/>
+</svg>

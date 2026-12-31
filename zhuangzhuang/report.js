@@ -51,7 +51,7 @@ function report(){
       <span>${w.answers.filter(a=>a.ok).length}/${w.answers.length} · ${rate(w.answers)}</span></summary>
       <p>${topics[w.topic].label} · 点读 ${w.viewed?.count||0} 次</p>
       ${w.answers.slice().reverse().map(a=>`<p>${timestamp(a.at)} · ${describe(a)}</p>`).join('')}
-      <a href="#cards/${w.topic}/${topics[w.topic].words.indexOf(byKey.get(w.key))}">回到词卡 →</a></details>`).join('');
+      <a href="#cards/${topic||w.topic}/${topics[topic||w.topic].words.indexOf(byKey.get(w.key))}">回到词卡 →</a></details>`).join('');
     $('moreRows').hidden=filtered.length<=limit;
   }
   function describe(a){

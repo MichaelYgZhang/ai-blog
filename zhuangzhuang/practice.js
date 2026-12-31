@@ -4,23 +4,24 @@ function readWord(w){
 }
 function cards(topic,start=0){
   if(!Object.hasOwn(topics,topic)) return home();
-  const {label,words}=topics[topic], site=topic==='construction', lang=words[0].subject;
+  const {label,words}=topics[topic], site=playgrounds[topic], lang=words[0].subject;
   let index=0;
-  app.innerHTML=header(site?'工程车乐园':label,site?'home':lang,`<a class="pill" href="#quiz/${topic}">🎧 ${site?'找车':'抽检'}</a>`)+
-    `<section class="stage ${site?'work':''}">
+  app.innerHTML=header(site?.title||label,site?'home':lang,`<a class="pill" href="#quiz/${topic}">🎧 ${site?.quiz||'抽检'}</a>`)+
+    `<section class="stage ${site?.scene||''}">
       <button class="arrow" id="prev" aria-label="上一个">‹</button>
       <button id="picture" aria-label="点图听发音"></button>
       <div class="caption"><span id="counter"></span><h2 id="word"></h2><p id="meaning"></p>
       <div class="actions"><button class="primary" id="read">🔊 点读</button>
-      <button class="pill" id="more">${site?'🛠 做什么':lang==='en'?'只听英文':'听一听'}</button></div>
+      <button class="pill" id="more">${site?.action||(lang==='en'?'只听英文':'听一听')}</button></div>
       <div id="job" aria-live="polite"></div></div>
       <button class="arrow" id="next" aria-label="下一个">›</button>
     </section>
-    <div class="bar"><h2>${site?'我的车库':'点一点'}</h2><div class="actions">
+    <div class="bar"><h2>${site?.list||'点一点'}</h2><div class="actions">
     ${lang==='en'?'<button id="zhOnly" class="pill">只听中文</button>':''}
     <a class="pill" href="#match/${topic}">🧩 配对</a></div></div>
-    <div class="garage ${site?'machines':''}">${words.map(w=>`<button>${illustration(w)}${site?w.z:w.e}</button>`).join('')}</div>
-    <div class="actions"><a class="primary" href="#quiz/${topic}">🎧 听音选图</a>
+    <div class="garage ${topic==='construction'?'machines':''}">${words.map(w=>`<button>${illustration(w)}${site?w.z:w.e}</button>`).join('')}</div>
+    <div class="actions">${site?'<button class="pill" id="enOnly">🔊 只听英文</button>':''}
+    <a class="primary" href="#quiz/${topic}">🎧 听音选图</a>
     <a class="pill" href="#quiz/${topic}/text">🎯 看图选词</a></div>`;
   const tiles=[...app.querySelectorAll('.garage button')];
   function listen(){
@@ -46,10 +47,16 @@ function cards(topic,start=0){
   $('read').onclick=$('picture').onclick=listen;
   $('more').onclick=()=>{
     const w=words[index];
-    if(site){Progress.view(w);$('job').textContent=w.job;say(w.z,w.job);}
+    if(site){
+      const fact=w.fact||w.job;
+      Progress.view(w);
+      $('job').textContent=fact;
+      say(w.z,fact);
+    }
     else if(lang==='en'){Progress.view(w);say(w.e);}
     else {Progress.view(w);say(w.topic==='zh3'?w.e:w.z);}
   };
+  if($('enOnly')) $('enOnly').onclick=()=>{Progress.view(words[index]);say(words[index].e);};
   if($('zhOnly')) $('zhOnly').onclick=()=>{Progress.view(words[index]);say(words[index].z);};
   $('prev').onclick=()=>select(index-1);
   $('next').onclick=()=>select(index+1);
@@ -118,7 +125,7 @@ function sampleMenu(){
     <div class="topics">
     ${seen.length?`<a href="#quiz/seen"><span class="emoji">🌱</span>已学词 · ${seen.length}</a>`:'<a href="#en"><span class="emoji">🌱</span>先去点读</a>'}
     <a href="#quiz/level${grade}"><span class="emoji">🎒</span>本阶段 · ${topics['level'+grade].label}</a>
-    <a href="#quiz/construction"><span class="emoji">🚧</span>工程车</a>
+    ${Object.keys(playgrounds).map(key=>`<a href="#quiz/${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join('')}
     <a href="#quiz/sample"><span class="emoji">🌍</span>全部英语 · ${vocabulary.filter(w=>w.subject==='en').length}</a>
     </div><div class="actions"><a href="#review" class="pill">到期复习</a><a class="pill" href="#report">📊 家长报表</a></div></section>`;
 }
@@ -132,7 +139,7 @@ function quiz(topic,mode){
     due?reviewWords().filter(w=>w.subject===topic.slice(7)):topics[topic].words;
   if(!words.length) return due?review():sampleMenu();
   const title=sample?'全部英语':seen?'已学词':due?'到期复习':topics[topic].label;
-  const back=sample||seen?'sample':due?'review':topic==='construction'?'construction':'cards/'+topic;
+  const back=sample||seen?'sample':due?'review':playgrounds[topic]?topic:'cards/'+topic;
   const selected=(due?words:shuffled(words)).slice(0,grade<3?3:5);
   const questions=selected.map(w=>wordQuestion(w,mode==='text',mixed?undefined:words));
   runPractice(title,mode==='text'?'看图选词':'听音选图',questions,back);
@@ -199,7 +206,7 @@ function matching(topic){
     images.add(id);
     return true;
   }).slice(0,grade<3?3:5);
-  const back=topic==='construction'?topic:'cards/'+topic;
+  const back=playgrounds[topic]?topic:'cards/'+topic;
   const round=Progress.start(words[0].subject,topics[topic].label,'配对',words.length,grade);
   const right=shuffled(words);
   let active=null, pairs=0;

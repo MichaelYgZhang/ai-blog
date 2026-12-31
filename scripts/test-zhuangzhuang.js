@@ -87,3 +87,23 @@ test('math generators always supply distinct options and a valid correct answer'
     }));
   })`));
 });
+
+test('car and animal games draw only from their own collections and reuse vocabulary records',()=>{
+  const run=setup();
+  assert.equal(run('topics.cars.words.length'),12);
+  assert.equal(run('topics.animals.words.length'),30);
+  assert.ok(run('topics.cars.words.every(w=>w.job && !constructionVehicles.includes(w) && !vehicleArt(w.id).includes("undefined"))'));
+  assert.ok(run('topics.animals.words.every(w=>w.fact)'));
+  assert.ok(run(`Object.keys(playgrounds).every(key=>{
+    const {words}=topics[key];
+    return words.every(w=>byKey.get(w.key)===w &&
+      wordQuestion(w,false,words).options.every(o=>words.some(option=>option.label===o.label)));
+  })`));
+  run(`const car=topics.cars.words[0];
+    Progress.view(car);
+    const round=Progress.start('en','小汽车','听音选图',1,1);
+    Progress.answer(round,wordQuestion(car),car.label,true);`);
+  assert.equal(run('Progress.views()["vehicles:Car"].count'),1);
+  assert.equal(run('Progress.history(Progress.rounds()).get("vehicles:Car").length'),1);
+  assert.equal(run('seenEnglish().length'),1);
+});

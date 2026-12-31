@@ -62,6 +62,8 @@ function home(){
     <nav class="worlds">${Object.keys(subjects).map(s=>`<a href="#${s}" class="world ${s}">
       ${guide(s)}<strong>${subjects[s]}</strong><small>${subtitles[s]}</small></a>`).join('')}</nav>
     <section class="extras"><a href="#construction" class="site">${vehicleArt('excavator')}<strong>工程车乐园</strong><b>›</b></a>
+    <a class="car-link" href="#cars">${vehicleArt('car')}<strong>小汽车乐园</strong><b>›</b></a>
+    <a class="animal-link" href="#animals"><span>🐱</span><strong>动物乐园</strong><b>›</b></a>
     <a class="spot" href="#sample"><span>🎧</span><strong>词汇抽检</strong><b>›</b></a></section>
     <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#review">🌱 复习一下</a></div>`;
 }
@@ -74,11 +76,11 @@ function awards(){
 }
 function language(subject) {
   const en=subject==='en', level=en?'level'+grade:'zh'+grade;
-  const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level')):['zh0','zh1','zh2','zh3','zh4','zh5','zh6','zh7'].filter(k=>k!==level);
+  const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level') && !playgrounds[k]):['zh0','zh1','zh2','zh3','zh4','zh5','zh6','zh7'].filter(k=>k!==level);
   app.innerHTML=header(subjects[subject]+'乐园')+`<section class="feature ${subject}">${guide(subject)}
     <div><h2>${topics[level].label}</h2><div class="actions"><a class="pill" href="#cards/${level}">🔊 学一学</a>
     <a class="pill" href="#quiz/${level}">🎯 试一试</a></div></div></section>
-    <h2>${en?'主题词库':'其他阶段'}</h2><nav class="topics">${en?`<a href="#construction">${vehicleArt('excavator')}工程车</a>`:''}
+    <h2>${en?'主题词库':'其他阶段'}</h2><nav class="topics">${en?Object.keys(playgrounds).map(key=>`<a href="#${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join(''):''}
     ${list.map(k=>`<a href="#cards/${k}">${illustration(topics[k].words[0])}${topics[k].label}</a>`).join('')}</nav>
     ${en?'<div class="actions"><a class="primary" href="#sample">🎧 词汇抽检</a></div>':''}`;
 }
@@ -92,11 +94,12 @@ function route(){
   const [page,arg,mode]=location.hash.slice(1).split('/');
   document.body.dataset.page=page||'home';
   const pages={
-    home,awards,sample:sampleMenu,en:()=>language('en'),zh:()=>language('zh'),construction:()=>cards('construction'),
+    home,awards,sample:sampleMenu,en:()=>language('en'),zh:()=>language('zh'),
     cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode),match:()=>matching(arg),review,report,
     math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily
   };
-  if(Object.hasOwn(pages,page)) pages[page](); else home();
+  if(Object.hasOwn(playgrounds,page)) cards(page,arg);
+  else if(Object.hasOwn(pages,page)) pages[page](); else home();
   if($('grade')) $('grade').onchange=e=>{grade=Number(e.target.value);Progress.write('zz.grade',grade);route();};
   document.title=page && page!=='home' ? app.querySelector('h1').textContent+' · 壮壮成长乐园' : '壮壮成长乐园';
   window.scrollTo(0,0);

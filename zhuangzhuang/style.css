@@ -39,14 +39,23 @@ select,input{max-width:100%;border:1px solid var(--line)}
 .world strong{font-size:clamp(26px,3vw,34px);font-weight:950}
 .world small{font-size:16px;letter-spacing:.1em;margin-top:3px}
 .world svg{width:88%;margin:auto;filter:drop-shadow(0 5px 0 #1c436619)}
-.extras{grid-template-columns:1.4fr 1fr;margin:32px 0}
-.extras a{border:4px solid white;border-radius:var(--round);box-shadow:var(--shadow);display:flex;align-items:center;gap:4%;padding:0 5%;font-size:clamp(20px,2.5vw,28px)}
-.extras svg{width:31%;max-width:158px}
+.extras{margin:32px 0}
+.extras a{border:4px solid white;border-radius:var(--round);box-shadow:var(--shadow);display:flex;align-items:center;gap:4%;padding:0 5%;min-height:96px;font-size:clamp(16px,1.83vw,22px)}
+.extras svg{width:31%;max-width:110px}
 .extras b{margin-left:auto;font-size:36px}
 .site{background:#ffe8a0;position:relative;overflow:hidden}
 .site:before{content:"";position:absolute;inset:auto 0 0;height:9px;background:repeating-linear-gradient(-55deg,#5c4b39 0 10px,#ffbe24 10px 21px)}
-.spot{background:#c0f4dc}
-.spot span{font-size:52px}
+.car-link{background:#bfe4ff}
+.animal-link{background:#c0f4ca}
+.spot{background:#ffdae9}
+.extras span{font-size:clamp(34px,4vw,52px)}
+
+.stage.road{background-image:repeating-linear-gradient(to right,white 0 45px,transparent 45px 75px),linear-gradient(#64748b,#546884),url(meadow.svg);
+  background-size:100% 5px,100% 24%,100% 100%;background-position:center 94%,bottom,center;box-shadow:0 6px #53637b}
+.road .caption,.forest .caption{background:#ffffffdc;border-radius:24px;padding:14px 8px}
+.road .caption h2,.forest .caption h2{font-size:clamp(24px,3.5vw,40px)}
+.forest #picture .emoji{display:inline-block;filter:drop-shadow(0 12px 0 #29405820)}
+.stage.road #picture svg{max-height:305px}
 .feature{display:flex;align-items:center;justify-content:center;gap:6%;padding:24px;margin-bottom:35px;text-align:center}
 .feature svg{width:26%;max-width:200px}
 .feature h2{font-size:clamp(24px,4vw,38px)}
@@ -55,7 +64,9 @@ select,input{max-width:100%;border:1px solid var(--line)}
 .topics a,.topics button,.garage button,.choices button,.pairs button{background:white;box-shadow:var(--shadow);border-radius:var(--round);padding:18px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow-wrap:anywhere;border:3px solid transparent;min-width:0}
 .topics svg,.garage svg{height:95px}
 .emoji{font:normal 62px/1.25 "Apple Color Emoji","Segoe UI Emoji",sans-serif}
-.stage{border:5px solid white;background:#d7f4ff;border-radius:34px;box-shadow:var(--shadow);display:grid;align-items:center;grid-template-columns:60px 1fr 1.2fr 60px;padding:24px;min-height:360px;text-align:center;gap:10px}
+.stage{border:5px solid white;background-color:#d7f4ff;border-radius:34px;box-shadow:var(--shadow);display:grid;align-items:center;grid-template-columns:60px 1fr 1.2fr 60px;padding:24px;min-height:360px;text-align:center;gap:10px}
+.stage.road,.stage.forest{background-color:#c4eb83;background-repeat:no-repeat}
+.stage.forest{background-image:url(meadow.svg);background-size:100% 100%;box-shadow:0 6px #75b662}
 .work{background:#cfedff url(worksite.svg) center/100% 100%;box-shadow:0 6px #eab35c;grid-template-columns:60px 1fr 1.4fr 60px}
 #picture{grid-column:3;grid-row:1;min-width:0}
 #picture svg{max-height:318px}
@@ -120,9 +131,15 @@ details[open]>summary:after{content:'⌃'}
   .world svg{width:76%;max-height:130px}
   .world small{font-size:13px}
   .welcome{margin:18px auto 25px;gap:6px}
-  .extras{gap:12px;margin:22px 0;grid-template-columns:1.2fr 1fr}
-  .extras a{font-size:17px;gap:4px;min-height:78px;border-radius:19px;padding:0 4%;border-width:3px}
+  .extras{gap:12px;margin:22px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .extras a{font-size:17px;gap:4px;min-height:66px;border-radius:19px;padding:0 4%;border-width:3px}
   .extras span{font-size:30px}
+  .stage.road #picture svg{max-height:222px}
+  .stage.road,.stage.forest{background-image:url(meadow.svg);background-size:130% clamp(150px,53vw,294px);background-position:right top}
+  .stage.road{background-image:linear-gradient(transparent 75%,#60758b 75%),url(meadow.svg);background-color:#60758b}
+  .extras svg{flex-shrink:0}
+  .stage.road .caption h2,.stage.forest .caption h2{font-size:23px}
+  .stage.forest #picture .emoji{font-size:clamp(100px,29vw,165px)}
   .extras b{display:none}
   .garage,.garage.machines{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .garage svg{height:66px}

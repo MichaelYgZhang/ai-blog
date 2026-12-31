@@ -34,8 +34,53 @@ function vehicleArt(id) {
   const chassis=(color)=>rect(33,139,286,49,color,10)+rect(28,174,301,16,steel)+
     rect(304,155,14,10,'#fff7bc')+wheel(73)+wheel(144)+wheel(269);
   const hook=path('M0 0v40m0 12v7q-14 9 0 15q9 2 10-8')+rect(-9,36,18,18,'#ff6837');
+  const beacon=rect(134,32,42,20,'#ff534c')+rect(174,32,40,20,'#4297ff');
+  const face=dot(196,87,4,ink)+dot(216,87,4,ink)+path('M200 98q6 7 12 0','none',3);
+  const stripe=(y,color)=>path(`M41 ${y}H310`,'none',10,color);
+  const bumper=rect(302,143,23,15,'#fff5b6')+rect(26,172,305,17,steel,8);
   let art;
   switch(id) {
+    case 'car': case 'taxi': case 'police': case 'suv': case 'race': {
+      const paint={car:'#ff5b50',taxi:yellow,police:'#ffffff',suv:'#349afa',race:'#ff8242'}[id];
+      const tall=id==='suv', race=id==='race';
+      const roof=tall?'M42 136V71Q42 43 67 43H202Q240 43 267 130Z':
+        'M63 142L99 71Q108 52 135 52H207Q234 52 270 137Z';
+      const body=path(roof,paint)+
+        path(tall?'M58 111V65Q58 58 69 58H162V111Z':'M96 111L116 75Q120 68 133 68H162V111Z',sky)+
+        path('M177 68H207Q226 68 245 111H177Z',sky)+
+        path('M125 96L139 79M139 100L151 85','none',6,'#e9fbff')+face+
+        path('M35 128Q43 117 77 117H254Q318 117 324 147V179H32Q18 162 35 128Z',paint)+
+        rect(29,137,15,18,'#ff9a37')+rect(152,126,17,4,ink);
+      art=(id==='police'?beacon:id==='taxi'?rect(146,30,52,22,yellow)+rect(157,38,28,4,ink):'')+
+        (race?rect(33,95,14,61,ink)+rect(14,87,57,13,'#ef3938')+group('translate(0 49) scale(1 .72)',body):body)+
+        (id==='police'?stripe(152,'#2361c5')+path('M167 138H199V157L183 170 167 157Z',yellow):
+         id==='taxi'?Array.from({length:7},(_,i)=>rect(132+i*13,144+i%2*12,12,12,ink,0)).join(''):
+         race?path('M162 132H194L181 147H201L161 178 170 155H149Z','#fff'): '')+
+        bumper+wheel(88,tall?41:35)+wheel(266,tall?41:35);
+      break;
+    }
+    case 'school': case 'bus': case 'van': {
+      const color=id==='school'?yellow:id==='bus'?'#24c7be':'#b6a4ff';
+      const windows=[51,101,151].map(x=>rect(x,64,42,52,sky)).join('');
+      art=rect(33,44,234,142,color,21)+
+        path('M204 45H262Q285 45 297 83L321 136V178H204Z',color)+
+        (id==='van'?rect(52,66,137,92,'#d7ccff',12)+rect(160,107,16,4,ink):windows)+
+        path('M209 64H263Q278 64 292 115H209Z',sky)+group('translate(20 0)',face)+
+        (id==='school'?stripe(146,ink)+rect(100,31,95,19,yellow):id==='bus'?stripe(146,'white'):'')+
+        bumper+wheel(86)+wheel(266);
+      break;
+    }
+    case 'fire': case 'ambulance': case 'truck': case 'garbage': {
+      const color={fire:'#ff4944',ambulance:'#fff',truck:'#468fee',garbage:'#5ac684'}[id];
+      art=rect(36,58,176,109,color,10)+cab(221,61,color)+chassis(color);
+      if(id==='fire') art+=rect(47,89,151,57,'#e2eef6')+dot(88,115,23,steel)+dot(88,115,13,'white')+
+        rect(36,31,246,23,'#dceeff')+Array.from({length:10},(_,i)=>path(`M${48+i*24} 32v21`)).join('');
+      if(id==='ambulance') art+=path('M110 75H137V94H156V119H137V138H110V119H91V94H110Z','#ff4646',0)+stripe(157,'#ff4646');
+      if(id==='truck') art+=rect(53,76,139,51,'#a3dfff')+path('M84 102H159M145 89L159 102 145 115');
+      if(id==='garbage') art+=path('M38 58L16 116 38 158Z',steel)+rect(62,69,127,65,'#defae2')+
+        path('M96 117L122 82 151 117H96Z','none',9,'#328759');
+      break;
+    }
     case 'excavator':
       art=tracks+rect(92,152,110,23,steel)+rect(30,110,124,53,yellow,14)+
         rect(30,136,101,27,gold,9)+rect(42,144,76,10,ink)+vents(51,121)+cab(109,69)+

@@ -2,36 +2,36 @@ const CATEGORIES = {
   animals:{
     label:'动物朋友',
     words:[
-      {e:'Cat',        z:'猫咪',   p:'[kæt]',          i:'🐱'},
-      {e:'Dog',        z:'狗狗',   p:'[dɔɡ]',          i:'🐶'},
-      {e:'Bear',       z:'熊熊',   p:'[bɛr]',          i:'🐻'},
-      {e:'Rabbit',     z:'兔子',   p:'[ˈræbɪt]',       i:'🐰'},
-      {e:'Frog',       z:'青蛙',   p:'[frɔɡ]',         i:'🐸'},
-      {e:'Lion',       z:'狮子',   p:'[ˈlaɪən]',       i:'🦁'},
-      {e:'Elephant',   z:'大象',   p:'[ˈɛlɪfənt]',     i:'🐘'},
-      {e:'Duck',       z:'鸭子',   p:'[dʌk]',          i:'🦆'},
-      {e:'Fish',       z:'鱼儿',   p:'[fɪʃ]',          i:'🐠'},
-      {e:'Penguin',    z:'企鹅',   p:'[ˈpɛŋɡwɪn]',     i:'🐧'},
-      {e:'Pig',        z:'小猪',   p:'[pɪɡ]',          i:'🐷'},
-      {e:'Cow',        z:'奶牛',   p:'[kaʊ]',          i:'🐮'},
-      {e:'Horse',      z:'马儿',   p:'[hɔːrs]',        i:'🐴'},
-      {e:'Sheep',      z:'绵羊',   p:'[ʃiːp]',         i:'🐑'},
-      {e:'Monkey',     z:'猴子',   p:'[ˈmʌŋki]',       i:'🐒'},
-      {e:'Tiger',      z:'老虎',   p:'[ˈtaɪɡər]',      i:'🐯'},
-      {e:'Panda',      z:'熊猫',   p:'[ˈpændə]',       i:'🐼'},
-      {e:'Giraffe',    z:'长颈鹿', p:'[dʒɪˈræf]',      i:'🦒'},
-      {e:'Crocodile',  z:'鳄鱼',   p:'[ˈkrɒkədaɪl]',   i:'🐊'},
-      {e:'Turtle',     z:'乌龟',   p:'[ˈtɜːrtl]',      i:'🐢'},
-      {e:'Bird',       z:'小鸟',   p:'[bɜːrd]',        i:'🐦'},
-      {e:'Butterfly',  z:'蝴蝶',   p:'[ˈbʌtərflaɪ]',   i:'🦋'},
-      {e:'Bee',        z:'小蜜蜂', p:'[biː]',           i:'🐝'},
-      {e:'Snail',      z:'蜗牛',   p:'[sneɪl]',        i:'🐌'},
-      {e:'Crab',       z:'螃蟹',   p:'[kræb]',         i:'🦀'},
-      {e:'Whale',      z:'鲸鱼',   p:'[weɪl]',         i:'🐳'},
-      {e:'Fox',        z:'狐狸',   p:'[fɒks]',         i:'🦊'},
-      {e:'Wolf',       z:'大灰狼', p:'[wʊlf]',         i:'🐺'},
-      {e:'Deer',       z:'小鹿',   p:'[dɪər]',         i:'🦌'},
-      {e:'Koala',      z:'考拉',   p:'[koʊˈɑːlə]',     i:'🐨'},
+      {e:'Cat',        z:'猫咪',   p:'[kæt]',          i:'🐱', fact:'喵喵喵，我的脚下有软软的肉垫。'},
+      {e:'Dog',        z:'狗狗',   p:'[dɔɡ]',          i:'🐶', fact:'汪汪汪，我能用鼻子找东西。'},
+      {e:'Bear',       z:'熊熊',   p:'[bɛr]',          i:'🐻', fact:'我有厚厚的毛，还有一双大熊掌。'},
+      {e:'Rabbit',     z:'兔子',   p:'[ˈræbɪt]',       i:'🐰', fact:'我有长耳朵，蹦蹦跳跳往前跑。'},
+      {e:'Frog',       z:'青蛙',   p:'[frɔɡ]',         i:'🐸', fact:'呱呱呱，我小时候是小蝌蚪。'},
+      {e:'Lion',       z:'狮子',   p:'[ˈlaɪən]',       i:'🦁', fact:'吼！雄狮脖子上有一圈长长的毛。'},
+      {e:'Elephant',   z:'大象',   p:'[ˈɛlɪfənt]',     i:'🐘', fact:'我的长鼻子能卷起树枝。'},
+      {e:'Duck',       z:'鸭子',   p:'[dʌk]',          i:'🦆', fact:'嘎嘎嘎，我的脚像两把小船桨。'},
+      {e:'Fish',       z:'鱼儿',   p:'[fɪʃ]',          i:'🐠', fact:'我的尾巴摆一摆，就能在水里游。'},
+      {e:'Penguin',    z:'企鹅',   p:'[ˈpɛŋɡwɪn]',     i:'🐧', fact:'我的翅膀能帮我在水里游泳。'},
+      {e:'Pig',        z:'小猪',   p:'[pɪɡ]',          i:'🐷', fact:'哼哼，我用圆鼻子拱土找吃的。'},
+      {e:'Cow',        z:'奶牛',   p:'[kaʊ]',          i:'🐮', fact:'哞哞，我爱吃青草。'},
+      {e:'Horse',      z:'马儿',   p:'[hɔːrs]',        i:'🐴', fact:'哒哒哒，我用四只蹄子跑步。'},
+      {e:'Sheep',      z:'绵羊',   p:'[ʃiːp]',         i:'🐑', fact:'咩咩，我的毛能做成暖和的毛衣。'},
+      {e:'Monkey',     z:'猴子',   p:'[ˈmʌŋki]',       i:'🐒', fact:'我的手很灵巧，能抓住树枝。'},
+      {e:'Tiger',      z:'老虎',   p:'[ˈtaɪɡər]',      i:'🐯', fact:'我身上的条纹像一道道黑色的闪电。'},
+      {e:'Panda',      z:'熊猫',   p:'[ˈpændə]',       i:'🐼', fact:'我有黑眼圈，爱吃竹子。'},
+      {e:'Giraffe',    z:'长颈鹿', p:'[dʒɪˈræf]',      i:'🦒', fact:'我的脖子很长，能吃到高高的树叶。'},
+      {e:'Crocodile',  z:'鳄鱼',   p:'[ˈkrɒkədaɪl]',   i:'🐊', fact:'我在水里时，眼睛和鼻孔能露出水面。'},
+      {e:'Turtle',     z:'乌龟',   p:'[ˈtɜːrtl]',      i:'🐢', fact:'我背上有硬硬的壳。'},
+      {e:'Bird',       z:'小鸟',   p:'[bɜːrd]',        i:'🐦', fact:'我有羽毛，还有一张尖尖的嘴。'},
+      {e:'Butterfly',  z:'蝴蝶',   p:'[ˈbʌtərflaɪ]',   i:'🦋', fact:'我小时候是一条毛毛虫。'},
+      {e:'Bee',        z:'小蜜蜂', p:'[biː]',           i:'🐝', fact:'嗡嗡嗡，我飞到花朵上采花蜜。'},
+      {e:'Snail',      z:'蜗牛',   p:'[sneɪl]',        i:'🐌', fact:'我背着螺旋形的小壳慢慢爬。'},
+      {e:'Crab',       z:'螃蟹',   p:'[kræb]',         i:'🦀', fact:'我有一对大钳子，常常横着走。'},
+      {e:'Whale',      z:'鲸鱼',   p:'[weɪl]',         i:'🐳', fact:'我住在海里，要游到水面换气。'},
+      {e:'Fox',        z:'狐狸',   p:'[fɒks]',         i:'🦊', fact:'我有尖尖的耳朵和蓬松的大尾巴。'},
+      {e:'Wolf',       z:'大灰狼', p:'[wʊlf]',         i:'🐺', fact:'嗷呜，我会用嚎叫和伙伴打招呼。'},
+      {e:'Deer',       z:'小鹿',   p:'[dɪər]',         i:'🦌', fact:'我的腿很长，一蹦就能跳得很远。'},
+      {e:'Koala',      z:'考拉',   p:'[koʊˈɑːlə]',     i:'🐨', fact:'我抱着树干，爱吃桉树叶。'},
     ]
   },
   fruits:{
@@ -159,13 +159,13 @@ const CATEGORIES = {
   vehicles:{
     label:'交通工具',
     words:[
-      {e:'School bus',   z:'校车',    p:'[skuːl bʌs]',          i:'🚍'},
-      {e:'Car',          z:'小汽车',  p:'[kɑːr]',               i:'🚗'},
-      {e:'Bus',          z:'公交车',  p:'[bʌs]',                i:'🚌'},
-      {e:'Truck',        z:'卡车',    p:'[trʌk]',               i:'🚚'},
-      {e:'Fire truck',   z:'消防车',  p:'[ˈfaɪər trʌk]',        i:'🚒'},
-      {e:'Ambulance',    z:'救护车',  p:'[ˈæmbjʊləns]',         i:'🚑'},
-      {e:'Police car',   z:'警察车',  p:'[pəˈliːs kɑːr]',       i:'🚓'},
+      {e:'Car',          z:'小汽车',  p:'[kɑːr]',               i:'🚗', id:'car', job:'我带着一家人去郊游！'},
+      {e:'School bus',   z:'校车',    p:'[skuːl bʌs]',          i:'🚍', id:'school', job:'我接小朋友上下学。'},
+      {e:'Bus',          z:'公交车',  p:'[bʌs]',                i:'🚌', id:'bus', job:'我在站台停下，等大家上车。'},
+      {e:'Truck',        z:'卡车',    p:'[trʌk]',               i:'🚚', id:'truck', job:'我的大货箱能装好多东西。'},
+      {e:'Fire truck',   z:'消防车',  p:'[ˈfaɪər trʌk]',        i:'🚒', id:'fire', job:'我带着水管和梯子去灭火。'},
+      {e:'Ambulance',    z:'救护车',  p:'[ˈæmbjʊləns]',         i:'🚑', id:'ambulance', job:'我把生病或受伤的人送到医院。'},
+      {e:'Police car',   z:'警察车',  p:'[pəˈliːs kɑːr]',       i:'🚓', id:'police', job:'警察开着我去巡逻。'},
       {e:'Tractor',      z:'拖拉机',  p:'[ˈtræktər]',           i:'🚜'},
       {e:'Train',        z:'火车',    p:'[treɪn]',              i:'🚂'},
       {e:'Bicycle',      z:'自行车',  p:'[ˈbaɪsɪkəl]',          i:'🚲'},
@@ -175,14 +175,16 @@ const CATEGORIES = {
       {e:'Rocket',       z:'火箭',    p:'[ˈrɒkɪt]',             i:'🚀'},
       {e:'Ship',         z:'轮船',    p:'[ʃɪp]',                i:'🚢'},
       {e:'Submarine',    z:'潜水艇',  p:'[ˈsʌbməriːn]',         i:'🌊'},
-      {e:'Taxi',         z:'出租车',  p:'[ˈtæksi]',             i:'🚕'},
-      {e:'Van',          z:'面包车',  p:'[væn]',                i:'🚐'},
-      {e:'Garbage truck',z:'垃圾车',  p:'[ˈɡɑːrbɪdʒ trʌk]',   i:'🚛'},
+      {e:'Taxi',         z:'出租车',  p:'[ˈtæksi]',             i:'🚕', id:'taxi', job:'告诉我地址，我送你去那里。'},
+      {e:'Van',          z:'面包车',  p:'[væn]',                i:'🚐', id:'van', job:'拉开我的侧门，就能搬进大箱子。'},
+      {e:'Garbage truck',z:'垃圾车',  p:'[ˈɡɑːrbɪdʒ trʌk]',   i:'🚛', id:'garbage', job:'我收走垃圾，让街道干干净净。'},
       {e:'Scooter',      z:'滑板车',  p:'[ˈskuːtər]',           i:'🛴'},
       {e:'Cable car',    z:'缆车',    p:'[ˈkeɪbəl kɑːr]',       i:'🚡'},
       {e:'Sailboat',     z:'帆船',    p:'[ˈseɪlboʊt]',          i:'⛵'},
       {e:'Hot air balloon',  z:'热气球',  p:'[hɑːt ɛr bəˈluːn]',        i:'🎈'},
       ...constructionVehicles,
+      {e:'Race car', z:'赛车', p:'[reɪs kɑːr]', i:'🏎️', id:'race', job:'我在赛道上飞快地跑。'},
+      {e:'SUV', z:'运动型多用途车', p:'[ˌɛs juː ˈviː]', i:'🚙', id:'suv', job:'我的车身高，后备箱能装下露营装备。'},
     ]
   },
   greetings:{
@@ -252,9 +254,16 @@ for (const [topic,group] of Object.entries(topics)) {
     word.label=word.e+' · '+word.z;
   });
 }
-// The dedicated garage and the original vehicles tab share progress.
+// Collect canonical words before adding themed views that share the same records.
+const vocabulary=Object.values(topics).flatMap(t=>t.words);
 topics.construction={label:'工程车',words:constructionVehicles};
-const vocabulary=Object.values(topics).filter(t=>t!==topics.construction).flatMap(t=>t.words);
+const roadVehicles=topics.vehicles.words.filter(w=>w.id && !constructionVehicles.includes(w));
+topics.cars={label:'小汽车',words:roadVehicles};
+const playgrounds={
+  construction:{title:'工程车乐园',scene:'work',list:'我的车库',action:'🛠 做什么',quiz:'找车'},
+  cars:{title:'小汽车乐园',scene:'road',list:'我的车队',action:'🚦 做什么',quiz:'找车'},
+  animals:{title:'动物乐园',scene:'forest',list:'动物朋友',action:'🐾 小秘密',quiz:'找动物'}
+};
 const byKey=new Map(vocabulary.map(w=>[w.key,w]));
 function allViews() {
   const views=Progress.views();
