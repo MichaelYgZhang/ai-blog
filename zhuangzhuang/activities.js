@@ -78,7 +78,9 @@ function robotMenu(){
     <p id="explain" aria-live="polite">点一点，听听它能做什么。</p>
     <div class="topics">${robotParts.map(([icon,name])=>`<button><span class="emoji">${icon}</span>${name}</button>`).join('')}</div>`;
   app.querySelectorAll('.topics button').forEach((el,i)=>el.onclick=()=>{
-    const [,part,job]=robotParts[i]; $('explain').textContent=part+'能'+job+'。';say($('explain').textContent);
+    const [,part]=robotParts[i], [what,use]=Dictionary.nouns[part];
+    $('explain').textContent=part+'是'+what+'。'+use;
+    say($('explain').textContent);
   });
 }
 function robotPractice(){

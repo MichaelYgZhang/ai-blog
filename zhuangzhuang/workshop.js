@@ -60,7 +60,7 @@ const Workshop=(()=>{
             pic=pair[0][0];
             name=pair[0][1].split('靠近')[0]+name.slice(-3);
           }
-          return {pic,name,options,result:choices?result:0};
+          return {pic,name,options,result:choices?result:0,why:Learn.reason(group,k?7-i:start,result)};
         });
         const label=title+' · '+trials.map(t=>t.name).join('和');
         return {group,label,ask,trials};
@@ -96,7 +96,7 @@ const Workshop=(()=>{
   }
   function display(t,type,ran){
     const [symbol,tell]=t.options[t.result].split(' ');
-    return `<div class="mini-lab sim-${type} outcome-${t.result} ${ran?'ran':''}">
+    return `<div class="mini-lab sim-${type} outcome-${t.result} ${t.pic==='🧊'?'ice':''} ${ran?'ran':''}">
       <span>${{machine:'🧲',water:'🫧',motion:'🏁',light:'🔦',life:'☀️'}[type]}</span>
       <b>${t.pic}</b>${type==='life'?`<em>${symbol}</em>`:''}</div>
       <p>${t.name}${ran?' → '+tell:''}</p>`;
@@ -133,20 +133,18 @@ const Workshop=(()=>{
           j.step=2;j.result=pair.slice(0,index).map(v=>v.name+'→'+v.options[v.result].split(' ')[1]).join('、');
           Progress.saveJournal(j);
           bench.querySelector('p').textContent=t.name+' → '+outcome;
-          voice(outcome,t.name,outcome,index<pair.length?'换一个，再试一次。':'点绿色按钮看看发现。');
+          voice(outcome,t.name,outcome,t.why,index<pair.length?'换一个，再试一次。':'点绿色按钮看看发现。');
+          bench.querySelector('p').insertAdjacentHTML('afterend',Learn.whyBox(t.why));
           buttons.innerHTML='<button class="go" id="seeMore">'+(index<pair.length?'再试一次':'看发现')+' ▶</button>';
           $('seeMore').onclick=()=>index<pair.length?replay():review();
         };
       }
     };
     function review(){
-      const fact={
-        machine:'磁铁能吸引铁做的东西。',water:'有的东西浮起来，有的沉下去。',light:'玩偶离灯越近，墙上的影子越大。',
-        motion:'同样推一下，小车在这些平滑硬路上滑得更远。',life:'小生命会慢慢长大，有的模样变化很大。'
-      }[q.group];
       bench.innerHTML=`<div class="observed">${pair.map(t=>`<div>${display(t,q.group,true)}</div>`).join('')}</div>
+        ${Learn.panel(q.group,pair)}
         <div class="actions"><button class="go" id="note">📔 收好发现</button></div>`;
-      voice(fact,...pair.map(t=>t.name+'，'+t.options[t.result].split(' ')[1]),fact,'点绿色按钮，把发现放进作品屋。');
+      voice('我的发现',...pair.map(t=>t.name+'，'+t.options[t.result].split(' ')[1]),'点喇叭听原因，点绿色按钮把发现放进作品屋。');
       $('note').onclick=complete;
     }
     if(index>=pair.length) review();else replay();
@@ -201,7 +199,9 @@ const Workshop=(()=>{
   }
   function preview(l,j){
     const q=l.tasks[0];
-    return l.s==='create'?canvas(q,j,false):`<div class="observed">${q.trials.slice(0,j.result?j.result.split('、').length:0).map(t=>`<div>${display(t,q.group,true)}</div>`).join('')}</div>`;
+    if(l.s==='create') return canvas(q,j,false)+Learn.whyBox(Learn.rule(l),'画画小发现');
+    const observed=q.trials.slice(0,j.result?j.result.split('、').length:0);
+    return `<div class="observed">${observed.map(t=>`<div>${display(t,q.group,true)}</div>`).join('')}</div>${observed.length?Learn.panel(q.group,observed):''}`;
   }
   return {play,preview};
 })();

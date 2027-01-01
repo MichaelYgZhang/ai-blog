@@ -28,19 +28,22 @@ function stopVoice() {
   speechId++;
   window.speechSynthesis?.cancel();
 }
-function say(...lines) {
+function say(...lines){speakLines(lines);}
+function speakLines(lines,finished=()=>{}) {
   stopVoice();
   $('notice').textContent='';
   const ticket=speechId;
   const unavailable=()=>{
     if(ticket!==speechId) return;
+    finished();
     $('notice').textContent='语音暂不可用，请家长帮忙读题';
     clearTimeout(noticeTimer);
     noticeTimer=setTimeout(()=>$('notice').textContent='',3500);
   };
   if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
   function play() {
-    if(!lines.length || ticket!==speechId) return;
+    if(ticket!==speechId) return;
+    if(!lines.length) return finished();
     const line=lines.shift();
     const msg=new SpeechSynthesisUtterance(line);
     msg.lang=/[a-z]/i.test(line)&&!/[\u4e00-\u9fff]/.test(line)?'en-US':'zh-CN';
@@ -49,6 +52,7 @@ function say(...lines) {
     msg.onerror=event=>{
       if(event.error==='canceled'||event.error==='interrupted') return;
       if(event.error==='not-allowed'&&ticket===speechId){
+        finished();
         $('notice').textContent='点一下喇叭，再听一次';
         noticeTimer=setTimeout(()=>$('notice').textContent='',3000);
       }else unavailable();
@@ -56,6 +60,30 @@ function say(...lines) {
     speechSynthesis.speak(msg);
   }
   play();
+}
+// Keep the praise audible, even when it includes two languages. A missing
+// speech-end event must never strand the child or move a different screen.
+let pendingNext;
+function cancelNext(){
+  if(pendingNext) clearTimeout(pendingNext.timer);
+  pendingNext=null;
+}
+function afterCorrect(button,next,...praise){
+  cancelNext();
+  const job=pendingNext={started:Date.now(),page:location.hash};
+  function advance(){
+    if(pendingNext!==job) return;
+    cancelNext();
+    if(location.hash===job.page&&button.isConnected) next();
+  }
+  button.hidden=false;
+  button.onclick=advance;
+  job.timer=setTimeout(advance,4500);
+  speakLines(praise,()=>{
+    if(pendingNext!==job) return;
+    clearTimeout(job.timer);
+    job.timer=setTimeout(advance,Math.max(160,900-(Date.now()-job.started)));
+  });
 }
 function gradePicker(){
   return `<select id="grade" aria-label="学习阶段">${grades.map((g,i)=>`<option value="${i}" ${grade===i?'selected':''}>${g}</option>`).join('')}</select>`;
@@ -134,6 +162,7 @@ function language(subject) {
 }
 let cleanup;
 function route(){
+  cancelNext();
   clearTimeout(noticeTimer);
   $('notice').textContent='';
   cleanup?.();
@@ -179,6 +208,14 @@ app.addEventListener('change',e=>{
 });
 app.addEventListener('click',e=>{
   if(e.target.closest('#hearToday')) say(nextLab().title);
+  const why=e.target.closest('[data-question]');
+  if(why){
+    const [,title,explanation]=Learn.questions[why.dataset.question];
+    $('whyAnswer').innerHTML=Learn.whyBox(explanation,title);
+    say(title,explanation);
+  }
+  const note=e.target.closest('[data-tell]');
+  if(note) say(note.querySelector('span').textContent);
 });
 Backup.init();
 route();

@@ -7,20 +7,20 @@ function cards(topic,start=0,filter){
   const {label,words,group}=collection(topic,filter);
   const site=playgrounds[topic], lang=words[0].subject;
   const suffix=group?'/'+group:'';
-  const listenLink='#quiz/'+topic+(group?'/listen'+suffix:'');
+  const listenLink='#quiz/'+topic+'/listen'+suffix;
   const filters=site?['',...Object.keys(collections[topic])].map(key=>{
     const name=key?collections[topic][key][0]:'全部';
     return `<a href="#${topic}${key?'/'+key:''}" ${key===group?'aria-current="true"':''}>${name}</a>`;
   }).join(''):'';
   let index=0;
-  app.innerHTML=header(site?.title||label,site?'subjects':lang,`<a class="pill" href="${listenLink}">🎧 ${site?.quiz||'抽检'}</a>`)+
+  app.innerHTML=header(site?.title||label,site?'subjects':lang,`<a class="pill" href="${listenLink}">🎧 ${site?.quiz||'练习'} · ${words.length}</a>`)+
     `${lang==='en'?levelBar(site?topic:'en'):''}
     <section class="stage ${site?.scene||''}">
       <button class="arrow" id="prev" aria-label="上一个">‹</button>
       <button id="picture" aria-label="点图听发音"></button>
       <div class="caption"><span id="counter"></span><h2 id="word"></h2><p id="meaning"></p>
       <div class="model" id="model"></div><div class="actions"><button class="primary" id="read">🔊 点读</button>
-      <button class="pill" id="more">${site?.action||(lang==='en'?'只听英文':'听一听')}</button></div>
+      <button class="pill" id="what" hidden>🔍 是什么</button><button class="pill" id="more"></button></div>
       <div id="job" aria-live="polite"></div></div>
       <button class="arrow" id="next" aria-label="下一个">›</button>
     </section>
@@ -29,8 +29,8 @@ function cards(topic,start=0,filter){
     <a class="pill" href="#match/${topic}${suffix}">🧩 配对</a></div></div>
     ${site?`<nav class="collection-tabs" aria-label="选择分类">${filters}</nav>`:''}
     <div class="garage">${words.map(w=>`<button>${illustration(w)}${site?w.z:w.e}</button>`).join('')}</div>
-    <div class="actions">${site?'<button class="pill" id="enOnly">🔊 只听英文</button>':''}
-    <a class="primary" href="${listenLink}">🎧 ${lang==='en'&&grade>=3?levelNames[grade]:'听音选图'}</a>
+    <div class="actions">${lang==='en'?'<button class="pill" id="enOnly">🔊 只听英文</button>':''}
+    <a class="primary" href="${listenLink}">🎧 ${lang==='en'&&grade>=3?levelNames[grade]:'听音选图'} · 全部 ${words.length} 张</a>
     <a class="pill" href="#quiz/${topic}/text${suffix}">🎯 ${lang==='en'&&grade>=8?'读词选描述':lang==='en'&&grade>=3?'看图选句':'看图选词'}</a></div>`;
   const tiles=[...app.querySelectorAll('.garage button')];
   function listen(){
@@ -48,6 +48,10 @@ function cards(topic,start=0,filter){
     $('picture').innerHTML=illustration(w);
     $('word').textContent=w.e;
     $('meaning').textContent=w.z;
+    const info=Dictionary.info(w);
+    $('what').hidden=!info;
+    $('more').textContent=info?(site?.action.split(' ')[0]||'💡')+' '+info[2]:(lang==='en'?'只听英文':'听一听');
+    if($('enOnly')) $('enOnly').hidden=!info;
     $('model').textContent=w.py|| (lang==='en'&&grade>=2?lesson(w,grade).line:'');
     $('job').textContent='';
     if(!site && grade>2 && w.p) $('job').textContent=w.p;
@@ -55,14 +59,16 @@ function cards(topic,start=0,filter){
     if(play) listen();
   }
   $('read').onclick=$('picture').onclick=listen;
+  function explain(w,line){
+    Progress.view(w);
+    $('job').textContent=line;
+    say(w.z,line);
+  }
+  $('what').onclick=()=>explain(words[index],Dictionary.info(words[index])[0]);
   $('more').onclick=()=>{
     const w=words[index];
-    if(site){
-      const fact=w.fact||w.job;
-      Progress.view(w);
-      $('job').textContent=fact;
-      say(w.z,fact);
-    }
+    const info=Dictionary.info(w);
+    if(info) explain(w,info[1]);
     else if(lang==='en'){Progress.view(w);say(w.e);}
     else {Progress.view(w);say(w.topic==='zh3'?w.e:w.z);}
   };
@@ -87,8 +93,14 @@ function wordQuestion(word, text=false, source=topics[word.topic].words){
   const chinese=word.subject==='zh';
   const advanced=chinese && Number(word.topic.slice(2))>=4;
   const spoken=advanced?word.z:word.e;
-  const others=shuffled(source.filter(w=>w!==word && (w.id||w.i)!==(word.id||word.i) && w.z!==word.z));
-  const choices=[word,...others.slice(0,grade<3?1:3)];
+  const seen=new Set([word.id||word.i]);
+  const others=shuffled(source).filter(w=>{
+    const picture=w.id||w.i;
+    if(seen.has(picture)||w.z===word.z||w.e===word.e) return false;
+    seen.add(picture);
+    return true;
+  });
+  const choices=[word,...others.slice(0,Math.min(grade+1,3))];
   if(!chinese && grade>=2){
     const task=englishTask(word,choices,text,grade);
     return {key:word.key,label:word.label,expected:word.label,subject:'en',...task};
@@ -140,34 +152,52 @@ function seenEnglish(){
 function sampleMenu(){
   const seen=seenEnglish();
   app.innerHTML=header('词汇抽检')+`<section class="panel">
-    <h2>🎧 ${levelNames[grade]}</h2><p>每轮最多 ${grade<3?3:5} 题。答完自动保存到家长报表。</p>
+    <h2>🎧 ${levelNames[grade]}</h2><p>每轮抽取最多 ${grade<3?3:5} 题。想练完整组，可从词卡或乐园进入听音选图。</p>
     <div class="topics">
-    ${seen.length?`<a href="#quiz/seen"><span class="emoji">🌱</span>已学词 · ${seen.length}</a>`:'<a href="#en"><span class="emoji">🌱</span>先去点读</a>'}
-    <a href="#quiz/level${grade}"><span class="emoji">🎒</span>本阶段 · ${topics['level'+grade].label}</a>
-    ${Object.keys(playgrounds).map(key=>`<a href="#quiz/${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join('')}
-    <a href="#quiz/sample"><span class="emoji">🌍</span>综合词库 · ${vocabulary.filter(w=>w.subject==='en'&&atLevel(w)).length}</a>
+    ${seen.length?`<a href="#quiz/seen/spot"><span class="emoji">🌱</span>已学词 · ${seen.length}</a>`:'<a href="#en"><span class="emoji">🌱</span>先去点读</a>'}
+    <a href="#quiz/level${grade}/spot"><span class="emoji">🎒</span>本阶段 · ${topics['level'+grade].label}</a>
+    ${Object.keys(playgrounds).map(key=>`<a href="#quiz/${key}/spot">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join('')}
+    <a href="#quiz/sample/spot"><span class="emoji">🌍</span>综合词库 · ${vocabulary.filter(w=>w.subject==='en'&&atLevel(w)).length}</a>
     </div><div class="actions"><a href="#review" class="pill">到期复习</a><a class="pill" href="#report">📊 家长报表</a></div></section>`;
+}
+function listeningDeck(topic,group,words,text=false){
+  const scope=[topic,group||'',text?'text':'listen'].join('/');
+  const keys=new Set(words.map(w=>w.key));
+  const saved=Progress.rounds().reverse().find(r=>r.grade===grade&&r.deck?.scope===scope&&
+    r.total===keys.size&&r.deck.keys.every(k=>keys.has(k)));
+  if(saved&&(saved.answers.some(a=>!a.ok&&!a.fixed)||saved.answers.length<saved.total)){
+    return {round:saved,words:saved.deck.keys.map(k=>byKey.get(k))};
+  }
+  return {scope,words:shuffled(words)};
+}
+function preschoolWords(lang){
+  return [...new Set(Preschool.courses[grade][lang].flatMap(l=>l.tasks.map(t=>byKey.get(t.key))).filter(Boolean))];
 }
 function quiz(topic,mode,filter){
   if(topic==='math') return mathPractice(mode);
   if(topic==='robot') return robotPractice();
   const sample=topic==='sample',seen=topic==='seen',due=topic?.startsWith('review-');
-  const mixed=sample||seen||due;
+  const garden=grade<3&&['garden-en','garden-zh'].includes(topic);
+  const mixed=sample||seen||due||garden;
   if(!mixed && !Object.hasOwn(topics,topic)) return home();
   const scope=mixed?null:collection(topic,filter);
-  const words=sample?vocabulary.filter(w=>w.subject==='en'&&atLevel(w)):seen?seenEnglish():
+  const words=garden?preschoolWords(topic.slice(7)):sample?vocabulary.filter(w=>w.subject==='en'&&atLevel(w)):seen?seenEnglish():
     due?reviewWords().filter(w=>w.subject===topic.slice(7)):scope.words;
   if(!words.length) return due?review():sampleMenu();
-  const title=sample?'综合词库':seen?'已学词':due?'到期复习':scope.label;
-  const back=sample||seen?'sample':due?'review':collectionBack(topic,scope.group);
-  const selected=(due?words:shuffled(words)).slice(0,grade<3?3:5);
+  const title=garden?subjects[topic.slice(7)]+'全班词卡':sample?'综合词库':seen?'已学词':due?'到期复习':scope.label;
+  const spot=mode==='spot'||seen||sample;
+  const back=garden?topic.slice(7):spot?'sample':due?'review':collectionBack(topic,scope.group);
+  const deck=spot||due?null:listeningDeck(topic,scope?.group,words,mode==='text');
+  const selected=deck?deck.words:due?words:shuffled(words).slice(0,grade<3?3:5);
   const questions=selected.map(w=>wordQuestion(w,mode==='text',mixed?undefined:words));
   const graded=questions[0].subject==='en'&&grade>=3;
-  runPractice(title,mode==='text'?(graded?(grade>=8?'读词选描述':'看图选句'):'看图选词'):(graded?levelNames[grade]:'听音选图'),questions,back);
+  const name=mode==='text'?(graded?(grade>=8?'读词选描述':'看图选句'):'看图选词'):(graded?levelNames[grade]:'听音选图');
+  runPractice(title,spot?'抽检 · '+name:name,questions,back,deck);
 }
-function runPractice(title,mode,questions,back){
-  const round=Progress.start(questions[0].subject,title,mode,questions.length,grade);
-  let n=0;
+function runPractice(title,mode,questions,back,deck){
+  const round=deck?.round||Progress.start(questions[0].subject,title,mode,questions.length,grade);
+  if(deck?.scope) round.deck={scope:deck.scope,keys:questions.map(q=>q.key)};
+  let n=round.answers.filter(a=>a.ok||a.fixed).length;
   function show(){
     const q=questions[n];
     const options=shuffled(q.options);
@@ -195,15 +225,13 @@ function runPractice(title,mode,questions,back){
         buttons.forEach(b=>b.disabled=true);
         button.classList.add('correct');
         $('feedback').textContent='⭐ 找到了！ '+q.expected;
-        $('continue').hidden=false;
-        say('答对啦！');
+        afterCorrect($('continue'),()=>++n===questions.length?result(round,back):show(),'答对啦！');
       } else {
         button.classList.add('miss');
         $('feedback').textContent='再试一次吧！';
         say('再试一次吧',...q.audio);
       }
     });
-    $('continue').onclick=()=>++n===questions.length?result(round,back):show();
     window.scrollTo(0,0);
   }
   show();

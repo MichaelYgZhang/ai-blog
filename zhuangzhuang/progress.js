@@ -122,6 +122,12 @@ const Progress = (() => {
         !['en','zh','robot','math'].includes(r.subject)||!text(r.title)||!text(r.mode)||
         !stage(r.grade)||!time(r.total)||!Array.isArray(r.answers)||
         !r.answers.length||r.answers.length>r.total) invalid();
+      if(r.deck!==undefined){
+        const d=r.deck;
+        if(!d||!text(d.scope)||!Array.isArray(d.keys)||d.keys.length!==r.total||
+          !d.keys.every(text)||new Set(d.keys).size!==r.total||
+          !r.answers.every((a,i)=>a?.key===d.keys[i]&&(i===r.answers.length-1||a.ok||a.fixed))) invalid();
+      }
       for(const a of r.answers){
         if(!a||!text(a.key)||!text(a.label)||!text(a.selected)||!text(a.expected)||
            typeof a.ok!=='boolean'||!time(a.at)||!time(a.tries)) invalid();

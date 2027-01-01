@@ -68,6 +68,24 @@ const CATEGORIES = {
       {e:'Ant', z:'蚂蚁', i:'🐜', fact:'我们会排着队，一起搬食物。'},
       {e:'Ladybug', z:'瓢虫', i:'🐞', fact:'我的背上有小斑点，数数看有几个？'},
       {e:'Spider', z:'蜘蛛', i:'🕷️', fact:'我有八条腿，还能吐丝。'},
+      {e:'Chick',z:'小鸡',i:'🐥',fact:'我用嘴尖啄开蛋壳，身上有软软的绒毛。'},
+      {e:'Puppy',z:'小狗宝宝',i:'🐕',fact:'我还在长身体，会跟着妈妈学本领。'},
+      {e:'Kitten',z:'小猫宝宝',i:'🐈',fact:'我爱追着会动的小东西跑，练习扑和抓。'},
+      {e:'Ox',z:'耕牛',i:'🐂',fact:'我力气大，能拉着犁帮人翻地。'},
+      {e:'Turkey',z:'火鸡',i:'🦃',fact:'我能把尾羽打开，像撑起一把大扇子。'},
+      {e:'Dove',z:'鸽子',i:'🕊️',fact:'我会咕咕叫，飞起来时用尾羽帮忙转弯。'},
+      {e:'Crow',z:'乌鸦',i:'🐦‍⬛',fact:'我能记住藏食物的地方，有些伙伴还会用小树枝找虫子。'},
+      {e:'Polar bear',z:'北极熊',i:'🐻‍❄️',fact:'我的脚掌又大又宽，在水里能像船桨一样划水。'},
+      {e:'Water buffalo',z:'水牛',i:'🐃',fact:'天气热的时候，我喜欢泡在水里降温。'},
+      {e:'Orangutan',z:'红毛猩猩',i:'🦧',fact:'我的胳膊很长，能拉住树枝从一棵树爬到另一棵树。'},
+      {e:'Otter',z:'水獭',i:'🦦',fact:'我的脚趾之间有蹼，像小船桨一样帮我游泳。'},
+      {e:'Beaver',z:'河狸',i:'🦫',fact:'我用大门牙啃断树枝，把树枝堆成水坝。'},
+      {e:'Blowfish',z:'河豚',i:'🐡',fact:'遇到危险时，我能吸进水，鼓得像一个球。'},
+      {e:'Mosquito',z:'蚊子',i:'🦟',fact:'我飞的时候翅膀振得很快，会发出嗡嗡声。'},
+      {e:'Fly',z:'苍蝇',i:'🪰',fact:'我的脚上有小小的黏垫，能停在玻璃窗上。'},
+      {e:'Worm',z:'蚯蚓',i:'🪱',fact:'我在泥土里钻出小通道，让空气和水更容易进去。'},
+      {e:'Cricket',z:'蟋蟀',i:'🦗',fact:'雄蟋蟀会摩擦两片前翅，发出唧唧声。'},
+      {e:'Beetle',z:'甲虫',i:'🪲',fact:'我的前翅像两片硬盖子，保护着下面柔软的翅膀。'},
     ]
   },
   fruits:{
@@ -198,11 +216,10 @@ const CATEGORIES = {
       {e:'Car',          z:'小汽车',  p:'[kɑːr]',               i:'🚗', id:'car', job:'我带着一家人去郊游！'},
       {e:'School bus',   z:'校车',    p:'[skuːl bʌs]',          i:'🚍', id:'school', job:'我接小朋友上下学。'},
       {e:'Bus',          z:'公交车',  p:'[bʌs]',                i:'🚌', id:'bus', job:'我在站台停下，等大家上车。'},
-      {e:'Truck',        z:'卡车',    p:'[trʌk]',               i:'🚚', id:'truck', job:'我的大货箱能装好多东西。'},
+      {e:'Truck',        z:'卡车',    p:'[trʌk]',               i:'🚚', id:'truck', job:'我用大货箱把成箱的货物从仓库运到商店。'},
       {e:'Fire truck',   z:'消防车',  p:'[ˈfaɪər trʌk]',        i:'🚒', id:'fire', job:'我带着水管和梯子去灭火。'},
       {e:'Ambulance',    z:'救护车',  p:'[ˈæmbjʊləns]',         i:'🚑', id:'ambulance', job:'我把生病或受伤的人送到医院。'},
       {e:'Police car',   z:'警察车',  p:'[pəˈliːs kɑːr]',       i:'🚓', id:'police', job:'警察开着我去巡逻。'},
-      {e:'Tractor',      z:'拖拉机',  p:'[ˈtræktər]',           i:'🚜'},
       {e:'Train',        z:'火车',    p:'[treɪn]',              i:'🚂'},
       {e:'Bicycle',      z:'自行车',  p:'[ˈbaɪsɪkəl]',          i:'🚲'},
       {e:'Motorcycle',   z:'摩托车',  p:'[ˈmoʊtərˌsaɪkəl]',    i:'🏍️'},
@@ -212,7 +229,7 @@ const CATEGORIES = {
       {e:'Ship',         z:'轮船',    p:'[ʃɪp]',                i:'🚢'},
       {e:'Submarine',    z:'潜水艇',  p:'[ˈsʌbməriːn]',         i:'🌊'},
       {e:'Taxi',         z:'出租车',  p:'[ˈtæksi]',             i:'🚕', id:'taxi', job:'告诉我地址，我送你去那里。'},
-      {e:'Van',          z:'面包车',  p:'[væn]',                i:'🚐', id:'van', job:'拉开我的侧门，就能搬进大箱子。'},
+      {e:'Van',          z:'面包车',  p:'[væn]',                i:'🚐', id:'van', job:'拉开侧门就能搬进大箱子，我能给商店送货。'},
       {e:'Garbage truck',z:'垃圾车',  p:'[ˈɡɑːrbɪdʒ trʌk]',   i:'🚛', id:'garbage', job:'我收走垃圾，让街道干干净净。'},
       {e:'Scooter',      z:'滑板车',  p:'[ˈskuːtər]',           i:'🛴'},
       {e:'Cable car',    z:'缆车',    p:'[ˈkeɪbəl kɑːr]',       i:'🚡'},
@@ -222,9 +239,9 @@ const CATEGORIES = {
       {e:'Race car', z:'赛车', p:'[reɪs kɑːr]', i:'🏎️', id:'race', job:'我在赛道上飞快地跑。'},
       {e:'SUV', z:'运动型多用途车', p:'[ˌɛs juː ˈviː]', i:'🚙', id:'suv', job:'我的车身高，后备箱能装下露营装备。'},
       {id:'convertible', e:'Convertible', z:'敞篷车', i:'🚗', job:'打开车顶，坐在车里也能看见蓝天。'},
-      {id:'pickup', e:'Pickup truck', z:'皮卡车', i:'🛻', job:'我的驾驶室后面有一个敞开的货斗。'},
+      {id:'pickup', e:'Pickup truck', z:'皮卡车', i:'🛻', job:'我用后面的敞口货斗运工具和农产品。'},
       {id:'camper', e:'Motorhome', z:'房车', i:'🚐', job:'我的车厢里有床，旅行时也能在里面睡觉。'},
-      {id:'double', e:'Double-decker bus', z:'双层巴士', i:'🚌', job:'我的车厢有两层，坐在上层能看得更远。'},
+      {id:'double', e:'Double-decker bus', z:'双层巴士', i:'🚌', job:'上下两层都能坐人，一趟能载更多乘客。'},
       {id:'coach', e:'Coach', z:'长途客车', i:'🚍', job:'我带大家去远方，肚子下面能放大行李箱。'},
       {id:'tow', e:'Tow truck', z:'拖车', i:'🛻', job:'小汽车抛锚了，我把它拖到修理厂。'},
       {id:'sweeper', e:'Street sweeper', z:'扫路车', i:'🧹', job:'我的圆刷子转呀转，把路边的灰尘扫起来。'},
@@ -233,6 +250,18 @@ const CATEGORIES = {
       {id:'icecream', e:'Ice cream truck', z:'冰淇淋车', i:'🍦', job:'我的车顶有个大甜筒，车里卖冰凉的冰淇淋。'},
       {id:'carrier', e:'Car transporter', z:'运车卡车', i:'🚚', job:'我的车身像一座小停车场，能带好多汽车一起走。'},
       {id:'food', e:'Food truck', z:'餐车', i:'🍔', job:'我的车里有个小厨房，打开窗户就能卖午餐。'},
+      {id:'electric',e:'Electric car',z:'电动汽车',i:'🔋',job:'充电后，电池给电机供电，电机带着车轮转起来。'},
+      {id:'sedan',e:'Sedan',z:'三厢轿车',i:'🚘',job:'我的座位后面有个单独的行李厢，可以放旅行箱。'},
+      {id:'hatchback',e:'Hatchback',z:'两厢车',i:'🚙',job:'我个头小，停车方便，打开后门就能放购物袋。'},
+      {id:'minivan',e:'Minivan',z:'家用多座车',i:'🚐',job:'我有好几排座位，一大家人出游可以坐在一起。'},
+      {id:'offroad',e:'Off-road vehicle',z:'越野车',i:'🛞',job:'我的车底高，走过坑坑洼洼的路时不容易碰到底。'},
+      {id:'sports',e:'Sports car',z:'跑车',i:'🏎️',job:'我趴得低，转弯时车身不容易向旁边歪。'},
+      {id:'minibus',e:'Minibus',z:'小巴车',i:'🚐',job:'我能接送一小队乘客，穿过比较窄的街道。'},
+      {id:'shuttle',e:'Sightseeing bus',z:'观光车',i:'🚌',job:'我开得慢，带大家在公园里看风景。'},
+      {id:'cold',e:'Refrigerated truck',z:'冷藏车',i:'❄️',job:'我的货厢像大冰箱，一路给牛奶和水果保冷。'},
+      {id:'courier',e:'Delivery van',z:'快递车',i:'📦',job:'我把包裹从快递站送到一座座小区。'},
+      {id:'moving',e:'Moving truck',z:'搬家车',i:'🛋️',job:'我有高高的大货厢，能把沙发和柜子送到新家。'},
+      {id:'ladder',e:'Ladder truck',z:'云梯消防车',i:'🪜',job:'我的长梯能伸到高处，帮消防员救人。'},
     ]
   },
   greetings:{
@@ -346,23 +375,24 @@ function allViews() {
 const collections={
   cars:{
     family:['🚗 出游','car suv pickup convertible camper race'],
-    ride:['🚌 载客','bus school double coach taxi van'],
-    help:['🚒 服务','police fire ambulance tow sweeper garbage'],
-    delivery:['📦 运送','truck tanker mail icecream food carrier']
+    street:['🅿️ 常见车型','electric sedan hatchback minivan offroad sports'],
+    ride:['🚌 载客','bus school double coach taxi van minibus shuttle'],
+    help:['🚒 服务','police fire ambulance tow sweeper garbage ladder'],
+    delivery:['📦 运送','truck tanker mail icecream food carrier cold courier moving']
   },
   construction:{
-    dig:['⛏️ 挖土','excavator dozer loader drill backhoe breaker'],
-    road:['🛣️ 修路','roller paver grader milling water liner'],
-    build:['🏗️ 建楼','crane tower scissor bucket pump pile'],
-    haul:['📦 搬运','dump mixer forklift flatbed log tele']
+    dig:['⛏️ 挖土','excavator dozer loader drill backhoe breaker tractor mini wheeled skid'],
+    road:['🛣️ 修路','roller paver grader milling water liner saw plow fog'],
+    build:['🏗️ 建楼','crane tower scissor bucket pump pile crawler'],
+    haul:['📦 搬运','dump mixer forklift flatbed log tele grab knuckle']
   },
   animals:{
-    farm:['🐮 身边','Cat Dog Rabbit Duck Pig Cow Horse Sheep Hamster Mouse Goat Chicken Rooster Goose Donkey'],
-    wild:['🦁 大个子','Lion Elephant Tiger Giraffe Zebra Rhino Hippo Camel Kangaroo Gorilla Leopard Bear'],
+    farm:['🐮 身边','Cat Dog Rabbit Duck Pig Cow Horse Sheep Hamster Mouse Goat Chicken Rooster Goose Donkey Chick Puppy Kitten Ox Water_buffalo'],
+    wild:['🦁 大个子','Lion Elephant Tiger Giraffe Zebra Rhino Hippo Camel Kangaroo Gorilla Leopard Bear Polar_bear Orangutan'],
     woods:['🌳 林间','Monkey Panda Fox Wolf Deer Koala Squirrel Hedgehog Bat Snake Lizard'],
-    water:['🐬 水边','Frog Fish Crocodile Turtle Crab Whale Dolphin Shark Octopus Squid Seal Jellyfish Lobster Shrimp'],
-    birds:['🦉 鸟类','Bird Penguin Owl Eagle Parrot Peacock Flamingo Swan'],
-    tiny:['🐝 小不点','Butterfly Bee Snail Ant Ladybug Spider']
+    water:['🐬 水边','Frog Fish Crocodile Turtle Crab Whale Dolphin Shark Octopus Squid Seal Jellyfish Lobster Shrimp Otter Beaver Blowfish'],
+    birds:['🦉 鸟类','Bird Penguin Owl Eagle Parrot Peacock Flamingo Swan Turkey Dove Crow'],
+    tiny:['🐝 小不点','Butterfly Bee Snail Ant Ladybug Spider Mosquito Fly Worm Cricket Beetle']
   }
 };
 function collection(topic,group){
@@ -370,6 +400,6 @@ function collection(topic,group){
   const groups=collections[topic];
   if(!groups || !Object.hasOwn(groups,group)) return {words,label,group:''};
   const [name,ids]=groups[group];
-  const members=new Set(ids.split(' '));
+  const members=new Set(ids.split(' ').map(s=>s.replaceAll('_',' ')));
   return {words:words.filter(w=>members.has(w.id||w.e)),label:label+' · '+name,group};
 }

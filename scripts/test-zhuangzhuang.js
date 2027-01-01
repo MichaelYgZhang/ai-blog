@@ -15,13 +15,13 @@ function setup(store=new Map(),extras={},loadApp=false){
   };
   const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning,...extras});
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','science','studio','explore','field-art','report','preschool','workshop','trail']){
+  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','learn','dictionary','science','studio','explore','field-art','report','preschool','workshop','trail']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
   if(loadApp){
     run('Backup.init=()=>{}');
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/app.js'),'utf8'));
-  }else run('let grade=1; const pick=a=>a[0],shuffled=a=>a.slice()');
+  }else run('let grade=1; const pick=a=>a[0],shuffled=a=>a.slice(),escapeText=String');
   return run;
 }
 
@@ -131,8 +131,8 @@ test('math generators always supply distinct options and a valid correct answer'
 
 test('car and animal games draw only from their own collections and reuse vocabulary records',()=>{
   const run=setup();
-  assert.equal(run('topics.cars.words.length'),24);
-  assert.equal(run('topics.animals.words.length'),66);
+  assert.equal(run('topics.cars.words.length'),36);
+  assert.equal(run('topics.animals.words.length'),84);
   assert.ok(run('topics.cars.words.every(w=>w.job && !constructionVehicles.includes(w) && !vehicleArt(w.id).includes("undefined"))'));
   assert.ok(run('topics.animals.words.every(w=>w.fact)'));
   assert.ok(run(`Object.keys(playgrounds).every(key=>{
@@ -151,9 +151,9 @@ test('car and animal games draw only from their own collections and reuse vocabu
 
 test('each themed card belongs to one group, including distinct vehicle artwork',()=>{
   const run=setup();
-  assert.equal(run('constructionVehicles.length'),24);
+  assert.equal(run('constructionVehicles.length'),34);
   assert.ok(run('constructionVehicles.every(w=>w.job)'));
-  assert.equal(run('new Set([...constructionVehicles,...roadVehicles].map(w=>vehicleArt(w.id))).size'),48);
+  assert.equal(run('new Set([...constructionVehicles,...roadVehicles].map(w=>vehicleArt(w.id))).size'),70);
   for(const topic of ['cars','construction','animals']){
     assert.ok(run(`(()=>{
       const topic='${topic}';
@@ -173,7 +173,7 @@ test('subgroup quizzes use only the selected cards and return to the selected gr
   assert.ok(run(`Object.keys(collections).every(topic=>Object.keys(collections[topic]).every(group=>{
     const {words}=collection(topic,group);
     quiz(topic,'listen',group);
-    return captured.back===topic+'/'+group && captured.questions.length===3 &&
+    return captured.back===topic+'/'+group && captured.questions.length===words.length && new Set(captured.questions.map(q=>q.key)).size===words.length &&
       captured.questions.every(q=>words.includes(byKey.get(q.key)) &&
         q.options.every(o=>words.some(w=>w.label===o.label)));
   }))`));
@@ -499,4 +499,102 @@ test('simulations and stamp art restore through the family JSON without entering
     Workshop.preview(art,Progress.journals().find(j=>j.task===art.journal))`);
   assert.equal((preview.match(/🔴/g)||[]).length,2);
   assert.doesNotMatch(other(`Workshop.preview(art,{data:'<script>,2:52,0:0'})`),/<script>/);
+});
+
+test('whole listening decks cover every item once, with separate short spot checks',()=>{
+  const run=setup();
+  run(`const worlds={zh:'中文',en:'英语'},subjects=worlds;
+    let capture;
+    runPractice=(title,mode,qs,back,deck)=>capture={mode,qs,back,deck};`);
+  assert.ok(run(`[0,1,2,3,8,14].every(g=>{
+    grade=g;
+    for(const topic of ['animals','construction','cars','level'+g,'zh'+g]){
+      quiz(topic);
+      const keys=new Set(capture.qs.map(t=>t.key));
+      if(keys.size!==topics[topic].words.length||keys.size!==capture.qs.length||
+        topics[topic].words.some(w=>!keys.has(w.key))) return false;
+      quiz(topic,'spot');
+      if(capture.qs.length!==(g<3?3:5)||capture.deck) return false;
+    }
+    if(g<3) for(const lang of ['zh','en']){
+      quiz('garden-'+lang);
+      if(capture.qs.length!==preschoolWords(lang).length||capture.qs.length<40||capture.back!==lang) return false;
+    }
+    return true;
+  })`));
+});
+
+test('ordered decks survive JSON merge and resume before the first uncorrected answer',()=>{
+  const run=setup();
+  const payload=run(`const pool=collection('cars','street').words;
+    const r=Progress.start('en','常见车型','听音选图',pool.length,grade);
+    r.deck={scope:'cars/street/listen',keys:pool.map(v=>v.key).reverse()};
+    for(const key of r.deck.keys.slice(0,-1)){
+      const q=wordQuestion(byKey.get(key));Progress.answer(r,q,q.expected,true);
+    }
+    const last=wordQuestion(byKey.get(r.deck.keys.at(-1)));
+    Progress.answer(r,last,'答错了',false);
+    JSON.stringify(Progress.validate(Progress.snapshot()));`);
+  const other=setup();
+  other(`Progress.restore(${payload});
+    const pool=collection('cars','street').words;
+    const resume=()=>listeningDeck('cars','street',pool);
+    const {round,words}=resume();`);
+  assert.equal(other('round.id'),run('r.id'));
+  assert.equal(other('words.map(w=>w.key).join()'),run('r.deck.keys.join()'));
+  assert.equal(other("listeningDeck('cars','street',pool,true).round"),undefined);
+  assert.equal(other("grade=0;resume().round"),undefined);
+  const invalid=JSON.parse(payload);
+  invalid.rounds[0].deck.keys.fill('bad');
+  assert.throws(()=>other('Progress.restore('+JSON.stringify(invalid)+')'));
+  assert.equal(other(`grade=1;
+    const last=wordQuestion(words.at(-1));
+    Progress.answer(round,last,last.expected,true);
+    resume().round`),undefined);
+  assert.equal(other('Progress.rounds()[0].answers.at(-1).fixed'),true);
+});
+
+test('new vocabulary has picture, usage and grade-level clues, all science trials explain the outcome',()=>{
+  const run=setup();
+  assert.ok(run(`['cars','construction','animals','vehicles','level0','level3','fruits','body'].every(topic=>
+    topics[topic].words.every(w=>{
+      const info=Dictionary.info(w);
+      return info?.length===3&&info.every(line=>line&&!line.includes('undefined'));
+    }))`));
+  assert.ok(run(`Preschool.courses.every(c=>c.science.every(l=>{
+    const t=l.tasks[0];
+    return t.trials.every(v=>v.why.length>18)&&Learn.panel(t.group,t.trials).includes('是什么');
+  })&&c.math.every(l=>!!Learn.rule(l))&&c.robot.every(l=>!!Learn.rule(l)))`));
+  assert.match(run('Learn.reason("water",4,0)'),/冰.*水轻/);
+  assert.match(run('Learn.reason("water",3,1)'),/托.*不够/);
+  assert.match(run('Learn.road'),/松软.*压实.*硬路/);
+  assert.equal(run("byKey.get('vehicles:Tractor')===topics.construction.words.find(w=>w.id==='tractor')"),true);
+});
+
+test('answer auto-advance fires once and is cancelled when a child leaves',()=>{
+  let ticket=0;
+  const timers=new Map(),app={addEventListener(){},querySelector:()=>({textContent:''}),querySelectorAll:()=>[]};
+  const run=setup(new Map(),{
+    setTimeout(fn,ms){timers.set(++ticket,{fn,ms});return ticket;},
+    clearTimeout(id){timers.delete(id);},location:{hash:''},
+    window:{addEventListener(){},scrollTo(){}},
+    document:{body:{dataset:{}},querySelector:()=>app,getElementById:()=>({})}
+  },true);
+  run(`let advanced=0;
+    const btn={isConnected:true};
+    const schedule=()=>afterCorrect(btn,()=>advanced++,'答对啦！');
+    schedule()`);
+  const findNext=()=>[...timers.values()].find(t=>t.ms<=1000)?.fn;
+  const manual=findNext();
+  run('btn.onclick()');
+  manual();
+  assert.equal(run('advanced'),1);
+  run('schedule()');
+  const stale=findNext();
+  run('route()');
+  stale();
+  assert.equal(run('advanced'),1);
+  run('schedule()');
+  findNext()();
+  assert.equal(run('advanced'),2);
 });

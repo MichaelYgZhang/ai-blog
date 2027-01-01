@@ -24,6 +24,16 @@ const constructionVehicles = [
   {id:'flatbed', e:'Flatbed truck', z:'平板车', i:'🚛', job:'我的车板又长又平，能运走大机器。'},
   {id:'log', e:'Log truck', z:'运木车', i:'🪵', job:'我的车身两边有立柱，能拦住圆滚滚的木头。'},
   {id:'tele', e:'Telehandler', z:'伸缩臂叉装车', i:'📦', job:'我的长臂能伸出去，把货物叉到高处。'},
+  {id:'tractor',e:'Tractor',z:'拖拉机',p:'[ˈtræktər]',i:'🚜',job:'我拉着犁翻开泥土，帮农民准备播种。'},
+  {id:'mini',e:'Mini excavator',z:'迷你挖掘机',i:'🪣',job:'我能开进小院子，挖一条窄窄的水沟。'},
+  {id:'wheeled',e:'Wheeled excavator',z:'轮式挖掘机',i:'🛞',job:'我能沿着马路换地方，停稳了就挖沟修水管。'},
+  {id:'grab',e:'Grapple excavator',z:'抓料机',i:'🦾',job:'我张开大爪子抓住木头，把它搬进卡车。'},
+  {id:'crawler',e:'Crawler crane',z:'履带吊',i:'🏗️',job:'我的宽履带能分散重量，让我在工地上稳稳地吊钢梁。'},
+  {id:'knuckle',e:'Truck-mounted crane',z:'随车吊',i:'🪝',job:'我用折叠吊臂把货物吊上自己的车厢，再运走。'},
+  {id:'skid',e:'Skid-steer loader',z:'滑移装载机',i:'🚜',job:'两边车轮转得不一样快，我就能在小地方转身铲土。'},
+  {id:'saw',e:'Road saw',z:'路面切割机',i:'🛣️',job:'我用转动的大圆片在路面切出整齐的缝，方便修路。'},
+  {id:'plow',e:'Snowplow',z:'除雪车',i:'❄️',job:'下雪后，我用前面的弯铲把雪推到路边。'},
+  {id:'fog',e:'Mist cannon truck',z:'雾炮车',i:'💦',job:'我把水吹成细雾，小水滴碰到灰尘，帮它落到地上。'},
 ];
 
 // Toy construction fleet, drawn in a shared 360 × 240 coordinate system.
@@ -54,6 +64,95 @@ function vehicleArt(id) {
   const bumper=rect(302,143,23,15,'#fff5b6')+rect(26,172,305,17,steel,8);
   let art;
   switch(id) {
+    case 'tractor':
+      art=path('M55 176L12 164 9 203H41L62 175',steel)+cab(89,42,'#7ece43')+
+        rect(158,109,143,65,'#77c83b',18)+rect(222,55,15,56,steel)+rect(219,52,22,10,ink)+
+        vents(248,124)+rect(270,136,26,13,'#fffda8')+wheel(106,62)+wheel(265,37);
+      break;
+    case 'mini':case 'wheeled':case 'grab':{
+      const small=id==='mini',claw=id==='grab',body=claw?'#4ac2af':small?'#ffa939':'#ff7548';
+      const base=small?group('translate(21 51) scale(.77)',tracks):
+        rect(30,151,208,44,steel)+wheel(70,36)+wheel(196,36);
+      const boom=claw?'M149 141L182 30 283 48V105':small?'M156 161L207 72 264 137':'M155 134L210 33 291 132';
+      art=base+rect(39,117,141,47,body)+vents(55,133)+cab(88,small?81:55,body,small ? .85 : 1)+
+        path(boom,'none',23)+path(boom,'none',13,body)+
+        (claw?path('M283 100Q209 138 259 188L250 156 283 132 314 156 306 188Q358 138 283 100Z',yellow)+dot(283,111,10,steel):
+          group(small?'translate(263 131) scale(.84)':'translate(289 128)',
+            path('M-10 1H15Q44 65 0 73L-51 57 -10 49Z',body)+dot(1,12,7,steel)));
+      break;
+    }
+    case 'skid':
+      art=cab(121,49,'#ffd553')+rect(47,122,169,56,'#fb7643')+path('M137 66v42M154 65v43M128 85h64')+
+        path('M71 161L60 84 220 141 269 192','none',26)+path('M71 161L60 84 220 141 269 192','none',14,'white')+
+        wheel(95,39)+wheel(190,39)+path('M249 140Q280 196 333 201L331 218H256Z',steel);
+      break;
+    case 'crawler':
+      art=tracks+rect(41,118,160,56,yellow)+cab(111,73)+vents(54,130)+
+        path('M70 116L85 52 282 24')+
+        group('translate(162 133) rotate(-40)',rect(0,-15,172,30,'#ffd658')+
+          path('M3 13L23 -13 45 13 67 -13 89 13 111 -13 133 13 155 -13 169 13','none',4))+
+        group('translate(293 29)',hook);
+      break;
+    case 'knuckle':
+      art=chassis('#45a1ff')+cab(230,65,'#45a1ff')+rect(29,92,127,57,'#9bddfb')+
+        path('M183 134L130 24 46 57','none',22)+path('M183 134L130 24 46 57','none',12,'#f85c3e')+
+        dot(130,27,13,steel)+group('translate(44 59) scale(.73)',hook);
+      break;
+    case 'saw':
+      art=path('M137 158L77 60H31','none',14)+rect(74,94,139,83,'#f45133')+
+        rect(100,71,67,25,steel)+vents(97,115)+rect(54,151,212,31,yellow)+wheel(96,33)+
+        dot(251,159,65,'#cfdee6')+dot(251,159,35,steel)+dot(251,159,10,yellow)+
+        path('M177 146A75 75 0 0 1 326 146Z',yellow)+path('M205 192l12 -9M251 204v12M288 183l14 10');
+      break;
+    case 'plow':
+      art=rect(31,86,151,87,'#ff8345')+cab(162,66,'#ff8345')+rect(32,156,226,29,steel)+
+        rect(51,110,91,21,'white')+wheel(75,39)+wheel(197,39)+
+        path('M255 126L319 116Q288 176 346 209L283 218Q240 183 255 126Z',yellow)+
+        path('M8 214Q20 183 38 214M280 212Q286 176 300 193Q315 164 328 193Q346 187 354 218H280Z','white');
+      break;
+    case 'fog':
+      art=chassis('#3ebee1')+cab(224,63,'#52c8f2')+rect(82,96,123,50,sky)+
+        group('translate(136 68) rotate(22)',rect(-55,-25,135,50,'#64cffa')+rect(-65,-33,27,66,'white')+vents(36,-9))+
+        dot(51,26,7,sky)+dot(33,14,6,sky)+dot(17,40,9,sky)+dot(44,52,4,sky);
+      break;
+    case 'electric':case 'sedan':case 'hatchback':case 'sports':case 'offroad':{
+      const paint={electric:'#5ed6a0',sedan:'#556edb',hatchback:'#ff86ae',sports:'#f05140',offroad:'#9dbc43'}[id];
+      const low=id==='sports',tall=id==='offroad',short=id==='hatchback';
+      const x=short?90:40,y=tall?34:low?86:55;
+      const roof=`M${x+14} 131L${x+32} ${y+10}Q${x+37} ${y} ${x+52} ${y}H210Q235 ${y} 270 130Z`;
+      art=path(roof,paint)+path(`M${x+33} 113L${x+48} ${y+13}H168V113Z`,sky)+
+        path(`M181 ${y+13}H210Q226 ${y+14} 248 113H181Z`,sky)+group(low?'translate(0 16)':'',face)+
+        path(`M${x} 119H261Q314 119 329 149V178H${x}Z`,paint)+rect(x,129,13,12,'#ffb329')+rect(305,139,18,9,'white')+
+        rect(x-6,170,340-x,14,steel);
+      if(id==='electric') art+=path('M174 126H203L189 143H205L170 170 178 151H164Z','white',3);
+      if(id==='sedan') art+=path('M169 119v48M119 128h15M193 128h15');
+      if(short) art+=rect(99,51,35,9,paint)+path('M174 127h18');
+      if(low) art+=path('M48 126L18 88H82','none',10)+path('M103 138H260L220 158H110Z','white');
+      if(tall) art+=rect(21,70,31,75,steel)+rect(78,16,142,18,steel)+rect(99,5,61,20,yellow);
+      const tire=tall?46:low?31:35;
+      art+=wheel(x+43,tire)+wheel(265,tire);break;
+    }
+    case 'minivan':case 'minibus':case 'shuttle':{
+      const open=id==='shuttle',small=id==='minivan',paint=small?'#8d85ed':open?'#2abb93':'#ffad35';
+      art=rect(32,small?65:41,256,139-(small?24:0),paint,24)+
+        [46,101,156].map(x=>rect(x,small?76:56,45,small?45:64,open?'#fffae3':sky)).join('')+
+        path(`M210 ${small?66:42}H269Q286 ${small?66:42} 316 137V177H210Z`,paint)+
+        path(`M221 ${small?76:56}H267L293 120H221Z`,sky)+group('translate(38 10)',face)+
+        (open?rect(22,26,279,21,'#fff1ac')+[49,104,159].map(x=>path(`M${x} 89v27h25`,'none',10,'#ff8753')).join(''):
+        small?path('M153 127v43M171 139h16M110 139h16'):stripe(144,'#fff7bb'))+
+        bumper+wheel(80)+wheel(268);break;
+    }
+    case 'cold':case 'courier':case 'moving':case 'ladder':{
+      const paint={cold:'#33b8fc',courier:'#fdc333',moving:'#8d75cc',ladder:'#f04b49'}[id];
+      art=chassis(paint)+cab(227,68,paint)+rect(30,id==='moving'?24:56,189,id==='moving'?128:98,paint);
+      if(id==='cold') art+=rect(153,38,56,34,'white')+vents(170,45)+
+        path('M108 68v74M76 86l64 38M76 124l64-38M94 74l14 11 14-11M94 136l14-11 14 11','none',7,'white');
+      if(id==='courier') art+=rect(80,73,88,65,'#ffdca4')+rect(111,73,25,32,'white')+path('M42 94h20M47 109h16M50 124h13');
+      if(id==='moving') art+=rect(74,54,98,60,'#87e2d9',15)+rect(59,87,128,42,'#cff8e4',12)+path('M75 129v12M171 129v12M87 103h71');
+      if(id==='ladder') art+=dot(128,106,33,'white')+dot(128,106,19,steel)+
+        group('translate(35 65) rotate(-12)',rect(0,0,252,24,'#e2e9f9')+Array.from({length:12},(_,i)=>path(`M${10+20*i} 0v24`)).join(''));
+      break;
+    }
     case 'convertible': case 'pickup': {
       const open=id==='convertible', paint=open?'#f973b8':'#26b497';
       art=(open?rect(78,90,17,58,steel)+rect(159,85,19,55,steel):

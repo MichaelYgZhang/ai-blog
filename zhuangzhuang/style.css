@@ -94,6 +94,11 @@ select,input{max-width:100%;border:1px solid var(--line)}
 .choices button,.pairs button{background:#eff8ff;font-size:clamp(20px,4vw,32px);min-height:90px}
 .choices small{font-size:18px}
 .choices svg{max-height:165px}
+.choices button:nth-child(3):last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}
+@media(min-width:780px){
+  .choices:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .choices button:nth-child(3):last-child{grid-column:auto;width:100%}
+}
 .choices .correct{border-color:#40ac71;background:#dfffea}
 .choices .miss,.pairs button:disabled{opacity:.45;box-shadow:none}
 .pairs button{width:100%;margin-bottom:14px;height:115px;font-size:20px}

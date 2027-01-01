@@ -63,7 +63,7 @@ function science(group){
   if(!Object.hasOwn(labGroups,group)||group==='make'){
     const done=new Set(inGrade().filter(j=>j.done&&!labs[j.task].stop&&labs[j.task].group!=='make').map(j=>j.task));
     const pool=[...labList,...research()];
-    app.innerHTML=header('科学探索乐园')+fieldBanner()+`<div class="bar"><h2>探索地图 · ${done.size}/${pool.length}</h2><a class="pill" href="#journal">📔 作品屋</a></div>
+    app.innerHTML=header('科学探索乐园')+fieldBanner()+Learn.questionsPanel()+`<div class="bar"><h2>探索地图 · ${done.size}/${pool.length}</h2><a class="pill" href="#journal">📔 作品屋</a></div>
       <nav class="topics map">${Object.entries(labGroups).filter(([k])=>k!=='make').map(([k,[icon,label]])=>`<a href="#science/${k}">
       <span class="emoji">${icon}</span>${label}<small>${pool.filter(t=>t.group===k&&done.has(t.id)).length} / ${grade>=8?7:6}</small></a>`).join('')}</nav>${projectList()}`;
     return;
@@ -169,7 +169,7 @@ function labPage(id,resumeId){
         <small>笔记和画作会随备份同步，请避开姓名、地址等个人信息。</small>
         <p id="calc" aria-live="polite">${analysisOf(j.data)}</p>`:''}
        ${q===3?`<div class="field-note">${study?'分析方法':make?'我的想法':'我猜'} · ${escapeText(j.guess)} ${!open?'　观察 · '+escapeText(j.result):''}</div>
-        ${study?`<p>我的分析 · ${escapeText(j.data)||'口头作答'}</p><b>参考思路</b>`:''}<p>${t.why}</p><button id="askMore" class="pill">🔊 ${t.next}</button><p>${task}</p>
+        ${study?`<p>我的分析 · ${escapeText(j.data)||'口头作答'}</p>`:''}${Learn.whyBox(t.why,study?'参考思路':'为什么？')}<button id="askMore" class="pill">🔊 ${t.next}</button><p>${task}</p>
         <label>${grade>=8?'结论、证据和局限':'我想说 · 可以只讲给家人听'}<textarea id="notes" maxlength="1000" placeholder="选填，请不要填写姓名、地址等个人信息">${escapeText(j.notes)}</textarea></label>
         ${parentFields(j)}`:''}
        <div class="actions">${q?'<button class="pill" id="prevStep">‹ 上一步</button>':''}
@@ -212,7 +212,7 @@ function labPage(id,resumeId){
       j.step++;save();render();
     };
     window.scrollTo(0,0);
-    if(grade<3) say(...(q===1?[group[2],prompts[q]]:q===0||q===2&&!make?[prompts[q],...choices]:[prompts[q]]));
+    if(grade<3) say(...(q===1?[group[2],prompts[q]]:q===0||q===2&&!make?[prompts[q],...choices]:[t.why,prompts[q]]));
   }
   render();
 }
@@ -243,7 +243,7 @@ function entry(id){
     <div class="field-note">${t.stop&&!j.guess?(make?'我的画':'模拟实验'):(t.problems?'分析方法':make?'我的想法':'我猜')+' · '+(escapeText(j.guess)||'还没选')}
     ${j.result?'<p>观察 · '+escapeText(j.result)+'</p>':''}</div>${j.tracks?tracks(j):''}
     ${t.problems?`<p>${t.context}</p>${j.done?`<p>参考思路 · ${t.why}</p>`:''}`:''}${j.pixels?painting(j):''}${t.stop?Workshop.preview(t.stop,j):`<p>${escapeText(j.data)}</p><p>${analysisOf(j.data)}</p>`}<p>${escapeText(j.notes)}</p>
-    ${j.done?`<p>${t.next}</p>${parentFields(j)}<p id="entryState" role="status"></p>`:''}
+    ${j.done?`${!t.stop&&!t.problems?Learn.whyBox(t.why):''}<p>${t.next}</p>${parentFields(j)}<p id="entryState" role="status"></p>`:''}
     <div class="actions"><button class="primary" id="returnTask">${j.done?'再试一次':'继续探索'} ▶</button>
       <a class="pill" href="#${make?'create':'science/'+t.group}">更多活动</a>
       <a class="pill" href="#create">🛠️ 跨学科项目</a></div></section>`;

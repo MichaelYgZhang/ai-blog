@@ -55,6 +55,8 @@ const Trail=(()=>{
           <a class="go" id="go" href="${link(current)}">▶ ${action}</a></div>
       </div>
       <div class="route-score"><strong>⭐ ${count} / ${list.length} 关</strong><progress value="${count}" max="${list.length}"></progress></div>
+      ${s==='science'?Learn.questionsPanel():''}
+      ${s==='en'||s==='zh'?`<div class="actions"><a class="pill" href="#quiz/garden-${s}">🎧 听音选图 · 随机练完 ${preschoolWords(s).length} 张</a></div>`:''}
       <nav class="journey" aria-label="闯关路线">${[...groups.values()].map(stops=>`
         <div class="chapter">
           <h3><span>${stops[0].icon}</span> ${stops[0].title}</h3>
@@ -87,6 +89,7 @@ const Trail=(()=>{
     const next=list[l.index+1]||state(grade,l.s).next;
     app.innerHTML=header(l.title,l.s,'<span></span>')+`<div class="${className(l.s)} victory">
       <div class="prize">⭐</div><h2>第 ${l.index+1} 关完成！</h2>${extra}
+      ${Learn.rule(l)?Learn.whyBox(Learn.rule(l),'我学会了什么？'):''}
       <div class="actions">${next?`<a class="go" href="${link(next)}">下一关 ▶</a>`:`<a class="go" href="#subjects">🏆 全部通关</a>`}
       <a href="#${l.s}" class="pill">🗺️ 地图</a><button class="pill" id="again">↻ 再玩</button></div></div>`;
     $('again').onclick=()=>play(l.s,l.id);
@@ -110,11 +113,13 @@ const Trail=(()=>{
       <section class="${className(l.s)} game">
         <div class="coach">${guide(l.s)}<button id="showModel">🔊 跟我读</button></div>
         <div class="examples">${examples.map(e=>`<button><span>${e.picture}</span><strong>${e.text}</strong></button>`).join('')}</div>
-        <button class="go" id="tryNow">▶ 试一试</button>
+        <div id="modelNote"></div><button class="go" id="tryNow">▶ 试一试</button>
       </section>`;
     const buttons=app.querySelectorAll('.examples button');
     buttons.forEach((b,i)=>b.onclick=()=>{
       const e=examples[i];
+      const info=e.word&&Dictionary.info(e.word);
+      $('modelNote').innerHTML=info?Learn.whyBox(info[0]+info[1],e.word.z+'是什么？'):'';
       buttons.forEach((btn,k)=>btn.setAttribute('aria-pressed',i===k));
       if(e.word) Progress.view(e.word);
       say(...e.voice);
@@ -163,11 +168,9 @@ const Trail=(()=>{
         $('prop').querySelectorAll('button').forEach(el=>el.disabled=true);
         $('tip').hidden=true;
         const next=$('advance');
-        next.hidden=false;
         next.textContent=n===tasks.length-1?'领星星 ⭐':'下一个 ▶';
-        tell('⭐ '+(feedback||'找到了！'),...(reply||q.reply||['太棒了！']),n===tasks.length-1?'来领星星吧。':'点绿色按钮继续。');
-        next.onclick=()=>{n++;draw();};
-        next.scrollIntoView({block:'nearest'});
+        $('response').textContent='⭐ '+(feedback||'找到了！');
+        afterCorrect(next,()=>{n++;draw();},...(reply||q.reply||['太棒了！']));
       }
       $('hear').onclick=()=>say(...q.audio);
       const hint=()=>tell(q.teach||q.tip||q.expected,q.tip||'看亮起来的那一个。');

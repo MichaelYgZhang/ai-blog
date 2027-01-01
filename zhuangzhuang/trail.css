@@ -92,6 +92,7 @@ body[data-page=play] header{margin-bottom:12px}
 .sim-water span{top:74%}
 .sim-water b{top:18%}
 .sim-water.ran b{top:40%}
+.sim-water.ice.ran b{top:calc(42% + .33em)}
 .sim-water.ran.outcome-1 b{top:80%}
 .sim-machine{background:linear-gradient(#ffeeb0,#ffc57e)}
 .sim-machine b{left:78%}
@@ -178,4 +179,31 @@ body[data-page=play] header{margin-bottom:12px}
   .game-bot .code-strip{min-height:38px;margin:8px auto}
   .game-bot .coach svg{width:48px}
   .game-bot .toys button{min-height:44px;padding-block:2px}
+}
+
+/* Spoken field notes stay close to the observation or picture. */
+.curious{margin:16px auto 22px;padding:16px;background:#fffdf4;border-radius:25px;box-shadow:0 4px #bfdcd6;text-align:center}
+.curious h3{margin:0 0 12px;font-size:21px}
+.curious>div:first-of-type{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.curious button[data-question]{background:#e4f7f0;font-size:15px;border-radius:17px;padding:8px 4px;line-height:1.45}
+.curious button[data-question]:nth-child(even){background:#e4f1ff}
+.curious button[data-question] span{display:block;font-size:36px}
+.why-note{display:block;width:100%;max-width:630px;text-align:left;background:#fffefa;border:2px solid #91d8c7;border-radius:18px;padding:11px 16px;margin:12px auto;color:var(--ink);line-height:1.55}
+.why-note strong{font-size:18px;color:#12624c;display:block}
+.why-note span{font-size:17px;font-weight:600}
+#modelNote:not(:empty){margin-bottom:18px}
+#job:not(:empty){border-radius:14px;margin-top:12px;background:#fffdf2;padding:10px 12px;text-shadow:none;text-align:left;line-height:1.55}
+#what,#more{background:#fffceb;box-shadow:0 4px #efcc77}
+.caption .actions{gap:9px}
+@media(max-width:770px){
+  .curious>div:first-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .curious{padding:12px 8px}
+  .curious button[data-question]{font-size:14px}
+  .caption .actions{gap:8px}
+  .caption .actions button{padding-inline:9px;font-size:14px}
+  .why-note{padding:10px 12px}
+}
+@media(max-width:380px){
+  .curious>div:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .caption .actions button{padding-inline:6px;font-size:13px}
 }

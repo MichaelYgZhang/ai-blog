@@ -5,7 +5,7 @@ function report(scope=String(grade)){
   const saved=Progress.rounds(), views=allViews();
   const rounds=scope==='all'?saved:saved.filter(r=>r.grade===Number(scope));
   const previous=new Map();
-  const finished=r=>r.answers.length===r.total&&(!r.trail||r.answers.every(a=>a.ok||a.fixed));
+  const finished=r=>r.answers.length===r.total&&(!(r.trail||r.deck)||r.answers.every(a=>a.ok||a.fixed));
   const history=Progress.history(rounds);
   const rows=vocabulary.map(w=>{
     const answers=history.get(w.key)||[];
