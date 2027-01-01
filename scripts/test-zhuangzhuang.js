@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 
-function setup(store=new Map()){
+function setup(store=new Map(),extras={}){
   const warning={hidden:true};
   const localStorage={
     get length(){return store.size;},
@@ -13,9 +13,9 @@ function setup(store=new Map()){
     getItem:k=>store.get(k)??null,
     setItem:(k,v)=>store.set(k,v)
   };
-  const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning});
+  const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning,...extras});
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['construction-vehicles','words','progress','art','practice','activities','report']){
+  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','report']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
   run('let grade=1; const pick=a=>a[0],shuffled=a=>a.slice()');
@@ -136,4 +136,125 @@ test('subgroup quizzes use only the selected cards and return to the selected gr
       captured.questions.every(q=>words.includes(byKey.get(q.key)) &&
         q.options.every(o=>words.some(w=>w.label===o.label)));
   }))`));
+});
+
+test('old exports and repeated two-device merges keep corrections and count each view once',()=>{
+  const store=new Map(), a=setup(store), b=setup();
+  const add=`const w=constructionVehicles[0];Progress.view(w);
+    const r=Progress.start('en','工程车','test',3,3);Progress.answer(r,wordQuestion(w),'other',false);`;
+  a(add);
+  b(add);
+  const stale=a('JSON.stringify(Progress.snapshot())');
+  a("Progress.answer(r,wordQuestion(w),w.e,true)");
+  const backup=b('JSON.stringify({exportedAt:"2026",views:Progress.views(),rounds:Progress.rounds()})');
+  for(let i=0;i<3;i++) a('Progress.restore('+backup+');Progress.restore('+stale+')');
+  const restored=setup(store);
+  assert.equal(restored('Progress.rounds().length'),2);
+  assert.equal(restored('Progress.rounds().filter(r=>r.answers[0].fixed).length'),1);
+  assert.equal(restored('Progress.views()["vehicles:Excavator"].count'),2);
+  assert.throws(()=>a('Progress.restore({version:1,rounds:[{}],views:{}})'));
+  assert.equal(restored('Progress.rounds().length'),2);
+});
+
+test('eight levels cover every English word and all three playgrounds',()=>{
+  const run=setup();
+  assert.ok(run(`vocabulary.filter(w=>w.subject==='en').every(w=>grades.every((_,n)=>{
+    grade=n;
+    const l=lesson(w,n);
+    const q=wordQuestion(w);
+    return l.line&&!l.line.includes("undefined")&&q.audio.length&&q.options[0].label===w.label &&
+      (n<3 || (l.short && l.answer && l.clue && l.context));
+  }))`));
+  assert.ok(run(`Object.keys(playgrounds).every(key=>topics[key].words.every(w=>{
+    return actions[w.id||w.e] && lesson(w,1).line===w.e &&
+      new Set([3,4,5,6,7].map(g=>lesson(w,g).line)).size===5
+  }))`));
+  assert.ok(run(`[readers.en,readers.animals,readers.cars,readers.construction].every(list=>list.length===5 &&
+    list.every(([story,...questions])=>story.length>5 && questions.length===3))`));
+  assert.ok(run('Object.values(challenges).every(levels=>levels.length===8&&levels.every(row=>row.length===5))'));
+  assert.equal(run('lesson(topics.numbers.words.find(w=>w.e==="Hundred"),3).short'),'I see one hundred ducks.');
+  assert.equal(run('lesson(topics.numbers.words.find(w=>w.e==="Third"),3).short'),'I came third in the race.');
+});
+
+test('private backup saves JSON, retries a conflict, restores offline work and refuses a public destination',async()=>{
+  let file='',token=null,cloud={version:1,rounds:[],views:{}},writes=0,online=true,privateRepo=true;
+  const dom={},events={},timers=new Map();
+  const getElementById=id=>dom[id]??={blur(){}};
+  const db={
+    close(){},
+    transaction(){
+      const tx={objectStore:()=>({
+        get:()=>({result:token}),put:t=>{token=t;return {};},delete:()=>{token=null;return {};}
+      })};
+      queueMicrotask(()=>tx.oncomplete());
+      return tx;
+    }
+  };
+  const env={
+    navigator:{storage:{getDirectory:async()=>({getFileHandle:async()=>({
+      getFile:async()=>({text:async()=>file}),
+      createWritable:async()=>({write:async json=>{file=json;},close:async()=>{}})
+    })})}},
+    indexedDB:{open:()=>{const op={result:db};queueMicrotask(()=>op.onsuccess());return op;}},
+    window:{addEventListener:(name,fn)=>events[name]=fn},location:{hash:'#home'},home(){},
+    document:{getElementById,addEventListener(){}},btoa,atob,TextEncoder,TextDecoder,AbortController,
+    setTimeout:(fn,delay)=>{timers.set(fn,delay);return fn;},clearTimeout:fn=>timers.delete(fn),
+    fetch:async(url,opts)=>{
+      if(!online) throw Error('offline');
+      assert.ok(url.startsWith('https://api.github.com/repos/MichaelYgZhang/learning-records'));
+      const ok=data=>({ok:true,json:async()=>data});
+      if(url.endsWith('learning-records')) return ok({id:1520039474,private:privateRepo,visibility:privateRepo?'private':'public',has_pages:false});
+      if(opts.method==='GET')return ok({sha:'a'.repeat(40),encoding:'base64',content:Buffer.from(JSON.stringify(cloud)).toString('base64')});
+      writes++;
+      if(writes===1){
+        cloud.views['animals:Cat']={label:'猫咪',at:123,count:1};
+        return {ok:false,status:409};
+      }
+      cloud=JSON.parse(Buffer.from(JSON.parse(opts.body).content,'base64').toString());
+      return ok({});
+    }
+  };
+  const run=setup(new Map(),env);
+  run('Progress.view(constructionVehicles[0])');
+  await run('Backup.init()');
+  run('Backup.bind()');
+  assert.equal(JSON.parse(file).views['vehicles:Excavator'].count,1);
+  getElementById('access').value='github_pat_test_only';
+  await dom.connectForm.onsubmit({preventDefault(){}});
+  assert.equal(writes,2);
+  assert.equal(cloud.views['animals:Cat'].count,1);
+  assert.equal(cloud.views['vehicles:Excavator'].count,1);
+  assert.ok(!JSON.stringify(cloud).includes('github_pat_'));
+  await dom.syncNow.onclick();
+  assert.equal(writes,2);
+  online=false;
+  run(`Progress.view(constructionVehicles[0]);
+    const round=Progress.start('en','工程车','简单句',3,3);
+    const q=wordQuestion(constructionVehicles[0]);
+    Progress.answer(round,q,'wrong',false);
+    Progress.answer(round,q,q.expected,true);`);
+  const fireTimer=async()=>{
+    const [fn]=timers.keys();
+    timers.delete(fn);
+    await fn();
+  };
+  await fireTimer();
+  assert.match(dom.syncStatus.textContent,/同步失败/);
+  online=true;
+  events.online();
+  await fireTimer();
+  assert.equal(cloud.views['vehicles:Excavator'].count,2);
+  assert.equal(cloud.rounds[0].answers[0].fixed,true);
+  assert.equal(JSON.parse(file).rounds[0].answers[0].tries,2);
+  privateRepo=false;
+  run('Progress.view(constructionVehicles[0])');
+  await fireTimer();
+  assert.equal(writes,3);
+  assert.match(dom.syncStatus.textContent,/同步失败/);
+  await dom.disconnect.onclick();
+  assert.equal(token,null);
+  const restored=setup(new Map(),env);
+  await restored('Backup.init()');
+  assert.equal(restored('Progress.rounds()[0].answers[0].tries'),2);
+  assert.equal(restored('Progress.views()["vehicles:Excavator"].count'),3);
 });

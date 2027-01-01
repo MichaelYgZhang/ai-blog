@@ -210,3 +210,19 @@ details[open]>summary:after{content:'⌃'}
   .extras{margin:24px 0}
   .extras svg{max-width:136px}
 }
+.level-bar,.grade-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
+.level-bar span{flex:1;min-width:120px;color:#365b7d}
+.model:not(:empty){font-size:clamp(17px,2vw,22px);line-height:1.35;margin:10px 0;overflow-wrap:anywhere}
+.prompt{font-size:clamp(21px,3vw,29px);line-height:1.4}
+.pairs button{height:auto;min-height:115px}
+.backup p{overflow-wrap:anywhere}
+.backup details a{color:#1650a4;text-decoration:underline}
+.backup label{cursor:pointer}
+.backup .actions{justify-content:flex-start}
+@media(max-width:600px){
+ .level-bar{gap:6px;font-size:14px}
+ .level-bar span{order:3;flex-basis:100%}
+ .level-bar .pill{margin-left:auto}
+ .choices button{font-size:17px}
+ .pairs button{font-size:16px}
+}

@@ -74,10 +74,15 @@ function awards(){
     return `<a href="#${s}"><div style="opacity:${score>=3?1:.28}">${guide(s)}</div>${subjects[s]} ⭐ ${score}</a>`;
   }).join('')}</div></div>`;
 }
+function levelBar(section){
+  const story=grade>=3?`<a class="pill" href="#reader/${section}">📖 小故事</a>`:'';
+  return `<div class="level-bar">${section==='en'&&location.hash==='#en'?'':gradePicker()}
+    <span>${levelGoals[grade]}</span>${story}</div>`;
+}
 function language(subject) {
   const en=subject==='en', level=en?'level'+grade:'zh'+grade;
   const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level') && !playgrounds[k]):['zh0','zh1','zh2','zh3','zh4','zh5','zh6','zh7'].filter(k=>k!==level);
-  app.innerHTML=header(subjects[subject]+'乐园')+`<section class="feature ${subject}">${guide(subject)}
+  app.innerHTML=header(subjects[subject]+'乐园')+(en?levelBar('en'):challengeLink('zh'))+`<section class="feature ${subject}">${guide(subject)}
     <div><h2>${topics[level].label}</h2><div class="actions"><a class="pill" href="#cards/${level}">🔊 学一学</a>
     <a class="pill" href="#quiz/${level}">🎯 试一试</a></div></div></section>
     <h2>${en?'主题词库':'其他阶段'}</h2><nav class="topics">${en?Object.keys(playgrounds).map(key=>`<a href="#${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join(''):''}
@@ -94,7 +99,7 @@ function route(){
   const [page,arg,mode,group]=location.hash.slice(1).split('/');
   document.body.dataset.page=page||'home';
   const pages={
-    home,awards,sample:sampleMenu,en:()=>language('en'),zh:()=>language('zh'),
+    home,awards,sample:sampleMenu,reader:()=>reader(arg),challenge:()=>challenge(arg),en:()=>language('en'),zh:()=>language('zh'),
     cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode,group),match:()=>matching(arg,mode),review,report,
     math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily
   };
@@ -106,4 +111,5 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('pagehide',stopVoice);
+Backup.init();
 route();

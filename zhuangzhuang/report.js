@@ -1,8 +1,9 @@
 const percent=rows=>rows.length?Math.round(rows.filter(a=>a.ok).length*100/rows.length):null;
 const rate=rows=>rows.length?percent(rows)+'%':'—';
 const timestamp=at=>new Date(at).toLocaleString('zh-CN',{hour12:false});
-function report(){
-  const rounds=Progress.rounds(), views=allViews();
+function report(scope=String(grade)){
+  const saved=Progress.rounds(), views=allViews();
+  const rounds=scope==='all'?saved:saved.filter(r=>r.grade===Number(scope));
   const previous=new Map();
   const history=Progress.history(rounds);
   const rows=vocabulary.map(w=>{
@@ -13,11 +14,13 @@ function report(){
   rows.sort((a,b)=>statuses.indexOf(a.status)-statuses.indexOf(b.status));
   const names=subjects;
   app.innerHTML=header('家长报表','home','<button class="pill" id="export">导出备份</button>')+
-  `<section class="paper">
+  Backup.panel()+`<section class="paper">
     <div class="bar"><h2>学习概览</h2><select id="subject" aria-label="学科"><option value="">全部学科</option>
       ${Object.entries(names).map(([s,name])=>`<option value="${s}">${name}</option>`).join('')}</select></div>
+    <label class="grade-filter">统计阶段 <select id="scope"><option value="all">全部阶段</option>${grades.map((g,i)=>`<option value="${i}" ${String(i)===scope?'selected':''}>${g}</option>`).join('')}</select></label>
+    <p>默认按当前阶段计算掌握程度，点读次数跨阶段累计。选“全部阶段”可看完整历史。</p>
     <div id="summary"></div>
-    <p>每题按第一次作答统计。重试成功保留原成绩，未答的题不计入正确率。记录仅保存在当前浏览器，请定期导出。</p>
+    <p>每题按第一次作答统计。重试成功保留原成绩，未答的题不计入正确率。本机文件随浏览器站点数据一起清除，建议连接私库。</p>
     <div class="actions"><a class="primary" href="#sample">🎧 英语抽检</a><a class="pill" href="#review">🌱 到期复习</a></div>
   </section>
   <section id="words" class="paper"><h2>词汇掌握情况</h2>
@@ -33,6 +36,8 @@ function report(){
     <div class="actions"><button class="pill" id="older">更早记录</button></div></section>
   <details class="paper"><summary>最近点读 · ${Object.keys(views).length} 项</summary>
     ${Object.values(views).sort((a,b)=>b.at-a.at).map(v=>`<p>${v.at?Progress.date(v.at):'历史'} · ${escapeText(v.label)} · ${v.count} 次</p>`).join('')}</details>`;
+  Backup.bind();
+  $('scope').onchange=e=>report(e.target.value);
   let limit=12, sessionLimit=10;
   function renderWords(){
     const subject=$('subject').value,topic=$('topic').value,status=$('status').value;
@@ -118,7 +123,7 @@ function report(){
   for(const id of ['search','topic','status']) $(id).oninput=()=>{limit=12;renderWords();};
   $('moreRows').onclick=()=>{limit+=30;renderWords();};
   $('export').onclick=()=>{
-    const data={exportedAt:new Date(),rounds,views,words:rows.map(({key,label,status,answers})=>({key,label,status,accuracy:rate(answers)}))};
+    const data={...Progress.snapshot(),exportedAt:new Date(),summaryScope:scope,words:rows.map(({key,label,status,answers})=>({key,label,status,accuracy:rate(answers)}))};
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     link.download='壮壮成长记录-'+Progress.date(Date.now())+'.json';
