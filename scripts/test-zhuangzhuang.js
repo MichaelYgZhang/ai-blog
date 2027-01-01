@@ -15,7 +15,7 @@ function setup(store=new Map(),extras={},loadApp=false){
   };
   const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning,...extras});
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','learn','dictionary','science','studio','explore','field-art','report','preschool','workshop','trail']){
+  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','learn','dictionary','science','studio','explore','field-art','report','preschool','workshop','trail','story-art','adventure']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
   if(loadApp){
@@ -597,4 +597,132 @@ test('answer auto-advance fires once and is cancelled when a child leaves',()=>{
   run('schedule()');
   findNext()();
   assert.equal(run('advanced'),2);
+});
+
+test('all three picture books lead to reachable activities for every preschool grade',()=>{
+  const run=setup();
+  for(const g of [0,1,2]){
+    run('grade='+g);
+    const routes=run('Adventure.state(grade).routes');
+    assert.deepEqual(Array.from(routes,r=>r.id),['rescue','garage','zoo']);
+    for(const {id,stops} of routes){
+      const b=run('Adventure.books.'+id);
+      assert.equal(stops.length,6);
+      assert.equal(b.pages.length,4);
+      assert.equal(b.read.length,b.pages.length);
+      assert.equal(new Set(b.pages.map((_,n)=>run(`StoryArt.scene('${id}',${n})`))).size,4);
+      assert.equal(b.words.length,4);
+      assert.ok(run(`Adventure.books.${id}.words.every(e=>topics['${id==='zoo'?'animals':'vehicles'}'].words.some(w=>w.e===e))`));
+      for(const {s} of stops){
+        const {url,label}=run(`Adventure.practice('${id}','${s}',grade)`);
+        assert.ok(label);
+        const [page,key,stop]=url.split('/');
+        if(page==='#play'){
+          assert.equal(key,s);
+          assert.ok(run(`Preschool.courses[grade].${key}.some(l=>l.id==='${stop}')`),url);
+        }else assert.ok(page==='#lab'&&run(`labs['${key}'].steps.length===3`),url);
+      }
+      const goal=run(`Adventure.mathGoal(Adventure.books.${id},grade)`);
+      assert.ok(goal.left>0&&goal.left<goal.total&&goal.total<=10);
+      assert.ok(!goal.ask.includes('undefined'));
+      const q=run(`Adventure.robotTask('${id}',grade)`);
+      assert.equal(q.route.length,q.path.length+1);
+      assert.ok(q.route.every(v=>v>=0&&v<q.size**2&&!q.walls.includes(v)));
+      if(g===2) assert.ok(q.route.includes(q.via));
+    }
+  }
+});
+
+test('independent word mastery keeps hinted answers and different prompts separate',()=>{
+  const store=new Map(),run=setup(store);
+  run(`let now=Date.now();Date.now=()=>++now;
+    const levels=Preschool.courses[grade].zh;
+    const visual=levels.find(l=>l.code==='word0x'),bare=levels.find(l=>l.code==='bare');
+    const responses=[visual,visual,bare].map((l,i)=>{
+      const q={...l.tasks[0],skill:Trail.skillFor(l)},round=Progress.start('zh',l.title,'闯关',1,grade);
+      Progress.answer(round,q,q.expected,true,i===2);
+      return round.answers[0];
+    });
+    responses[0].at-=86400000;`);
+  assert.equal(run('new Set(responses.map(a=>a.key)).size'),1);
+  assert.equal(run('Progress.bySkill(responses).size'),2);
+  assert.equal(run('Progress.status(responses)'),'待复习');
+  assert.equal(run('percent(responses)'),67);
+  assert.equal(run('Progress.status(responses.map(a=>({...a,hinted:false})))'),'练习中');
+  assert.equal(run("Progress.status([{ok:false,at:1},...responses.slice(0,2),responses[1]])"),'已掌握');
+  const reload=setup(store);
+  assert.equal(reload('Progress.validate(Progress.snapshot()).rounds.filter(r=>r.answers[0].hinted).length'),1);
+  assert.equal(reload('reviewWords()[0].key'),run('responses[0].key'));
+  assert.throws(()=>reload("const d=Progress.snapshot();d.rounds[0].answers[0].hinted='no';Progress.validate(d)"));
+});
+
+test('adventure recommendations only follow completed attempts in that skill and grade',()=>{
+  const run=setup();
+  run(`const runs=[],level=()=>Adventure.tier(grade,'math',runs);
+    const add=(s,level,ok,hinted=false,fixed=false)=>runs.push({updated:runs.length,grade,story:'garage',
+      tier:level,total:1,subject:s,answers:[{ok,hinted,fixed}]});`);
+  assert.equal(run('level()'),1);
+  assert.equal(run("add('math',1,true);add('zh',1,true);level()"),1);
+  assert.equal(run("add('math',1,true);level()"),2);
+  assert.equal(run("add('math',2,false);level()"),2);
+  assert.equal(run("add('math',2,false,false,true);level()"),1);
+  assert.equal(run("add('math',1,true,true);level()"),0);
+  assert.equal(run("add('math',0,true,true);level()"),0);
+  assert.equal(run("grade=2;level()"),2);
+});
+
+test('adventure drafts, completed steps and artwork survive a family JSON merge without phantom grades',()=>{
+  const run=setup();
+  const payload=run(`
+    const r={...Progress.start('en','工地救援','听指令',2,grade),story:'rescue',tier:1};
+    const q=wordQuestion(constructionVehicles[0]);
+    Progress.answer(r,q,q.expected,true);
+    const art=newJournal('story2');art.data='100400000000005';art.done=Date.now();
+    Progress.saveJournal(art);
+    const experiment=newJournal('story1');experiment.guess='泥地';experiment.data='0';
+    Progress.saveJournal(experiment);
+    JSON.stringify(Progress.validate(Progress.snapshot()));`);
+  const other=setup();
+  other(`const backup=JSON.parse(${JSON.stringify(payload)});
+    Progress.restore(backup);Progress.restore(backup);
+    const route=()=>Adventure.state(1).routes[0];`);
+  assert.equal(other('Progress.rounds().length'),1);
+  assert.equal(other('Progress.journals().length'),2);
+  assert.equal(other("Adventure.state(0).routes[0].done"),0);
+  assert.equal(other('route().done'),1);
+  assert.equal(other('route().stops[1].draft.answers.length'),1);
+  assert.match(other("Adventure.preview(Progress.journals().find(j=>j.done))"),/🏠/);
+  assert.doesNotMatch(other("Adventure.preview({...Progress.journals().find(j=>j.done),data:'<alert>'})"),/<alert>/);
+  assert.equal(other("nextLab().id"),'motion1');
+  other(`const draft=route().stops[4].draft;
+    draft.done=Date.now();Progress.saveJournal(draft);
+    const round=route().stops[1].draft;
+    const second=wordQuestion(constructionVehicles[1]);
+    Progress.answer(round,second,'wrong',false);`);
+  assert.equal(other("route().next.s"),'en');
+  assert.equal(other("route().done"),2);
+  assert.equal(other("Progress.answer(round,second,second.expected,true);route().done"),3);
+  assert.equal(other("route().next.s"),'zh');
+  assert.equal(other("Trail.state(1,'en').count"),0);
+  assert.equal(other("Progress.validate(Progress.snapshot()).rounds.length"),1);
+  assert.throws(()=>other("backup.rounds[0].tier=6;Progress.restore(backup)"));
+});
+
+test('English missions rotate all four targets and keep targeted retries separate from easier tasks',()=>{
+  const run=setup();
+  assert.ok(run(`Object.values(Adventure.books).every(b=>[0,1,2].every(g=>{
+    const seen=new Set();
+    for(let i=0;i<4;i++){
+      const {assigned,pool,audio}=Adventure.englishPlan(b,g,(i*(g+1))%4);
+      if(pool.length!==g+2||assigned.length!==g+1||!assigned.every(w=>pool.includes(w)&&audio.toLowerCase().includes(w.e.toLowerCase()))) return false;
+      assigned.forEach(w=>seen.add(w.key));
+    }
+    return seen.size===4;
+  }))`));
+  run(`const rounds=[];
+    const trial=(skill,at,hinted)=>rounds.push({grade:1,subject:'en',tier:1,offset:2,story:'garage',
+      answers:[{key:'vehicles:Bus',skill,at,ok:true,hinted}]});
+    trial('听指令',1,true);trial('听音认图',2,false);`);
+  assert.equal(run('Adventure.retries(rounds)[0].url'),'#story/garage/en/retry1-2');
+  assert.equal(run("trial('听指令',3,false);Adventure.retries(rounds).length"),0);
 });

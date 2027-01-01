@@ -165,7 +165,7 @@ function daily(){
   const completed=Progress.rounds().filter(r=>r.grade===grade && Progress.date(r.start)===Progress.date(Date.now()) &&
     r.answers.every(a=>a.ok||a.fixed));
   const t=nextLab();
-  app.innerHTML=header('今日冒险')+fieldBanner()+`<section class="paper"><h2>围绕今天的发现</h2>
+  app.innerHTML=header('今日冒险')+(grade<3?Adventure.shelf():'')+fieldBanner()+`<section class="paper"><h2>围绕今天的发现</h2>
     <button class="pill" id="dailyEn">🔊 ${t.english}</button>
     <p>中文 · ${t.next}</p><p>动手记录 · ${labGroups[t.group][3]}</p>
     <a class="pill" href="#create">🛠️ 跨学科项目</a></section><h2>每日练习</h2><div class="topics">${tasks.map(([s,name])=>`<button>${guide(s)}${name} ${completed.some(r=>r.title==='每日'+name)?'⭐':''}</button>`).join('')}

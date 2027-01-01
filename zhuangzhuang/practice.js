@@ -103,9 +103,9 @@ function wordQuestion(word, text=false, source=topics[word.topic].words){
   const choices=[word,...others.slice(0,Math.min(grade+1,3))];
   if(!chinese && grade>=2){
     const task=englishTask(word,choices,text,grade);
-    return {key:word.key,label:word.label,expected:word.label,subject:'en',...task};
+    return {key:word.key,label:word.label,expected:word.label,subject:'en',skill:task.instruction,...task};
   }
-  return {key:word.key,label:word.label,expected:word.label,subject:word.subject,
+  return {key:word.key,label:word.label,expected:word.label,subject:word.subject,skill:text?'看图选词':advanced?'搭配':'听音认图',
     prompt:text?illustration(word):`<strong>${spoken}</strong>`,
     instruction:text?'选出对应的词':advanced?'选一选，怎么搭配？':'听一听，找一找',
     audio:text?['选出对应的词']:[spoken],
@@ -126,16 +126,17 @@ function reviewWords() {
       const first=seen?.first||seen?.at;
       return seen && Date.now()-(old[w.e]?.lastReview||first)>=86400000;
     }
-    if(!last.ok) return true;
-    const streak=records.slice(records.findLastIndex(a=>!a.ok)+1).length;
+    if(!Progress.independent(last)) return true;
+    const streak=records.slice(records.findLastIndex(a=>!Progress.independent(a))+1).length;
     return Date.now()-last.at>=[1,3,7,14,30][Math.min(4,streak-1)]*86400000;
   }).sort((a,b)=>{
     const left=rows.get(a.key)?.at(-1),right=rows.get(b.key)?.at(-1);
-    return Number(right?.ok===false)-Number(left?.ok===false) || (left?.at||0)-(right?.at||0);
+    return Number(!!right&&!Progress.independent(right))-Number(!!left&&!Progress.independent(left)) || (left?.at||0)-(right?.at||0);
   });
 }
 function review(){
   const due=reviewWords();
+  const drills=grade<3?Adventure.retries(Progress.rounds().filter(r=>r.grade===grade)):[];
   const groups=['zh','en'].map(s=>{
     const words=due.filter(w=>w.subject===s);
     return words.length?`<section class="panel"><h2>${subjects[s]} · ${words.length} 项</h2>
@@ -143,7 +144,9 @@ function review(){
     <a class="primary" href="#quiz/review-${s}">▶ 开始复习</a></section>`:'';
   });
   app.innerHTML=header('复习一下','subjects','<a class="pill" href="#report">📊 报表</a>')+
-    (due.length?groups.join(''):'<div class="panel">🌱 今天没有到期的词。<div class="actions"><a class="primary" href="#sample">试试词汇抽检</a></div></div>');
+    (drills.length?`<section class="panel"><h2>再试一次</h2><p>这次试试不用提示。</p>
+      <div class="actions">${drills.map(t=>`<a class="pill" href="${t.url}">▶ ${t.label}</a>`).join('')}</div></section>`:'')+
+    (due.length?groups.join(''):drills.length?'':'<div class="panel">🌱 今天没有到期的词。<div class="actions"><a class="primary" href="#sample">试试词汇抽检</a></div></div>');
 }
 function seenEnglish(){
   const views=allViews(),history=Progress.history(Progress.rounds());
@@ -276,7 +279,7 @@ function matching(topic,filter){
   [...$('names').children].forEach((b,i)=>b.onclick=()=>{
     if(active===null){say('请先选一张图片');return;}
     const w=words[active],ok=w===right[i];
-    Progress.answer(round,{key:w.key,label:w.label,expected:w.label},right[i].label,ok);
+    Progress.answer(round,{key:w.key,label:w.label,expected:w.label,skill:'图词配对'},right[i].label,ok);
     $('hint').textContent=ok?'找到了！':'再试试！';
     say($('hint').textContent);
     if(ok){

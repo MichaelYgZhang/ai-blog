@@ -34,12 +34,15 @@ const Progress = (() => {
     return {id:prefix+Date.now()+'.'+Math.random().toString(36).slice(2),
       start:Date.now(), subject, title, mode, total, grade, answers:[]};
   }
-  function answer(round, item, selected, ok) {
+  function answer(round, item, selected, ok, hinted=false) {
     let row = round.answers.find(a=>a.key===item.key);
     if (!row) {
       row = {key:item.key, label:item.label, expected:item.expected, selected, ok, at:Date.now(), tries:1};
+      if(item.skill) row.skill=item.skill;
+      if(hinted) row.hinted=true;
       round.answers.push(row);
     } else if (!row.ok && !row.fixed) {
+      if(hinted) row.hinted=true;
       row.tries++;
       row.fixed = ok;
     }
@@ -48,11 +51,30 @@ const Progress = (() => {
     changed();
   }
   function date(at) { return new Date(at).toLocaleDateString('sv-SE'); }
+  const independent=a=>a.ok&&!a.hinted;
+  function bySkill(rows){
+    const groups=new Map();
+    for(const a of rows){
+      const key=a.skill||'早期记录';
+      if(!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(a);
+    }
+    return groups;
+  }
+  // Different kinds of evidence cannot be combined into a mastery streak.
   function status(rows) {
+    if(!rows.length) return '未抽检';
+    const groups=bySkill(rows);
+    // Unlabelled historical attempts remain visible but cannot be practised as a separate skill.
+    if(groups.size>1) groups.delete('早期记录');
+    const states=Array.from(groups.values(),skillStatus);
+    return states.includes('待复习')?'待复习':states.every(s=>s==='已掌握')?'已掌握':'练习中';
+  }
+  function skillStatus(rows) {
     if (!rows.length) return '未抽检';
-    if (!rows.at(-1).ok) return '待复习';
+    if (!independent(rows.at(-1))) return '待复习';
     const recent = rows.slice(-3);
-    if (recent.length===3 && recent.every(a=>a.ok) &&
+    if (recent.length===3 && recent.every(independent) &&
         date(recent[0].at)!==date(recent[2].at)) return '已掌握';
     return '练习中';
   }
@@ -122,6 +144,10 @@ const Progress = (() => {
         !['en','zh','robot','math'].includes(r.subject)||!text(r.title)||!text(r.mode)||
         !stage(r.grade)||!time(r.total)||!Array.isArray(r.answers)||
         !r.answers.length||r.answers.length>r.total) invalid();
+      if(r.story!==undefined&&(!['rescue','garage','zoo'].includes(r.story)||r.grade>2||
+         !time(r.tier)||r.tier>2||(r.offset!==undefined&&(!time(r.offset)||r.offset>3))||
+         r.total!==(r.subject==='en'?r.tier+1:1)||
+         r.answers.some((a,i)=>i<r.answers.length-1&&!a?.ok&&!a?.fixed))) invalid();
       if(r.deck!==undefined){
         const d=r.deck;
         if(!d||!text(d.scope)||!Array.isArray(d.keys)||d.keys.length!==r.total||
@@ -129,7 +155,7 @@ const Progress = (() => {
           !r.answers.every((a,i)=>a?.key===d.keys[i]&&(i===r.answers.length-1||a.ok||a.fixed))) invalid();
       }
       for(const a of r.answers){
-        if(!a||!text(a.key)||!text(a.label)||!text(a.selected)||!text(a.expected)||
+        if(!a||(a.skill!==undefined&&!text(a.skill))||(a.hinted!==undefined&&typeof a.hinted!=='boolean')||!text(a.key)||!text(a.label)||!text(a.selected)||!text(a.expected)||
            typeof a.ok!=='boolean'||!time(a.at)||!time(a.tries)) invalid();
       }
     }
@@ -175,5 +201,5 @@ const Progress = (() => {
     if(merged.journals && JSON.stringify(merged.journals)!==JSON.stringify(local.journals)) write('zz.journals',merged.journals);
     return merged;
   }
-  return {read,write,rounds,start,answer,status,date,history,view,views,snapshot,merge,restore,validate,onChange,journals,saveJournal,get failed(){return failed;}};
+  return {read,write,rounds,start,answer,status,independent,bySkill,skillStatus,date,history,view,views,snapshot,merge,restore,validate,onChange,journals,saveJournal,get failed(){return failed;}};
 })();

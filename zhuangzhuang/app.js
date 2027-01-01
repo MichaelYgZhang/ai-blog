@@ -117,10 +117,11 @@ function home(){
   });
 }
 function subjectMenu(){
-  const stars=Progress.rounds().flatMap(r=>r.answers).filter(a=>a.ok).length;
+  const stars=Progress.rounds().flatMap(r=>r.answers).filter(Progress.independent).length;
   app.innerHTML=`<header class="homebar"><a class="pill" href="#home">‹ 换年级</a>
     <h1 class="park-title">${grades[grade]}</h1><a class="pill" href="#report">📊 家长报表</a></header>
     <div class="menu-question"><h2>今天想学什么？</h2><button class="listen-field" id="hearSubjects" aria-label="听学科提示">🔊</button></div>
+    ${grade<3?Adventure.shelf():''}
     <nav class="worlds" aria-label="选择学科">${Object.keys(worlds).map(s=>`<a href="#${s}" class="world ${s}">
       ${guide(s)}<strong>${worlds[s]}</strong></a>`).join('')}</nav>
     <section class="extras"><a href="#construction" class="site">${vehicleArt('excavator')}<strong>工程车乐园</strong><b>›</b></a>
@@ -128,7 +129,7 @@ function subjectMenu(){
     <a class="animal-link" href="#animals"><span>🐱</span><strong>动物乐园</strong><b>›</b></a>
     <a class="spot" href="#sample"><span>🎧</span><strong>词汇抽检</strong><b>›</b></a></section>
     <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#journal">📔 作品屋</a><a class="pill" href="#review">🌱 复习一下</a><a class="pill" href="#awards" aria-label="我的贴纸，${stars} 颗星">⭐ ${stars}</a></div>`;
-  $('hearSubjects').onclick=()=>say(grades[grade]+'，今天想学什么？','熊猫学中文，狮子学英语，小象学数学。','还可以选机器人、猫头鹰的科学，或者调色盘的创作。');
+  $('hearSubjects').onclick=()=>say(grades[grade]+'，今天想学什么？','熊猫学中文，狮子学英语，小象学数学。',grade<3?'也可以点上面的大图，去工地、修理厂或动物园冒险。':'还可以选机器人、猫头鹰的科学，或者调色盘的创作。');
   if(announceGrade){
     announceGrade=false;
     $('hearSubjects').onclick();
@@ -136,8 +137,8 @@ function subjectMenu(){
 }
 function awards(){
   const rounds=Progress.rounds();
-  app.innerHTML=header('我的贴纸','subjects','<span></span>')+`<div class="panel"><p>每次第一遍就答对，收集一颗星。集齐 3 颗星，点亮一张贴纸！</p><div class="stickers">${Object.keys(subjects).map(s=>{
-    const score=rounds.filter(r=>r.subject===s).flatMap(r=>r.answers).filter(a=>a.ok).length;
+  app.innerHTML=header('我的贴纸','subjects','<span></span>')+`<div class="panel"><p>每次不用提示，第一遍就答对，收集一颗星。集齐 3 颗星，点亮一张贴纸！</p><div class="stickers">${Object.keys(subjects).map(s=>{
+    const score=rounds.filter(r=>r.subject===s).flatMap(r=>r.answers).filter(Progress.independent).length;
     return `<a href="#${s}"><div style="opacity:${score>=3?1:.28}">${guide(s)}</div>${subjects[s]} ⭐ ${score}</a>`;
   }).join('')}</div></div>`;
 }
@@ -145,7 +146,7 @@ function levelBar(section){
   const links={cars:'motion',construction:'machine',animals:'life'};
   const story=grade>=3?`<a class="pill" href="#reader/${section}">📖 ${grade>=8?"研读案例":"小故事"}</a>`:`<a class="pill" href="#book/${section}">📖 听绘本</a>`;
   return `<div class="level-bar">${section==='en'&&['#en','#library/en'].includes(location.hash)?'':gradePicker()}
-    <span>${levelGoals[grade]}</span>${story}${links[section]?`<a class="pill" href="#science/${links[section]}">🔬 动手试试</a>`:""}</div>`;
+    <span>${levelGoals[grade]}</span>${grade<3&&links[section]?Adventure.link(section):''}${story}${links[section]?`<a class="pill" href="#science/${links[section]}">🔬 动手试试</a>`:""}</div>`;
 }
 function language(subject) {
   const en=subject==='en', level=en?'level'+grade:'zh'+grade;
@@ -169,13 +170,13 @@ function route(){
   cleanup=null;
   stopVoice();
   const [page,arg,mode,group]=location.hash.slice(1).split('/');
-  if(['subjects','play'].includes(page)&&!pickedGrade){
+  if(['subjects','play','story'].includes(page)&&!pickedGrade){
     location.replace('#home');
     return;
   }
   document.body.dataset.page=page||'home';
   const pages={
-    home,subjects:subjectMenu,awards,sample:sampleMenu,reader:()=>reader(arg),challenge:()=>challenge(arg),en:()=>language('en'),zh:()=>language('zh'),
+    story:()=>Adventure.open(arg,mode,group),home,subjects:subjectMenu,awards,sample:sampleMenu,reader:()=>reader(arg),challenge:()=>challenge(arg),en:()=>language('en'),zh:()=>language('zh'),
     cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode,group),match:()=>matching(arg,mode),review,report,
     math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily,
     science:()=>science(arg),lab:()=>labPage(arg,mode),create:studio,book:()=>pictureBook(arg),journal,entry:()=>entry(arg),parking,phonics

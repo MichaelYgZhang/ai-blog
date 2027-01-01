@@ -54,6 +54,7 @@ const Trail=(()=>{
           <p>${current.icon} ${current.title} · 第 ${current.index+1} 关</p>
           <a class="go" id="go" href="${link(current)}">▶ ${action}</a></div>
       </div>
+      ${Adventure.shortcuts(s)}
       <div class="route-score"><strong>⭐ ${count} / ${list.length} 关</strong><progress value="${count}" max="${list.length}"></progress></div>
       ${s==='science'?Learn.questionsPanel():''}
       ${s==='en'||s==='zh'?`<div class="actions"><a class="pill" href="#quiz/garden-${s}">🎧 听音选图 · 随机练完 ${preschoolWords(s).length} 张</a></div>`:''}
@@ -75,7 +76,10 @@ const Trail=(()=>{
         if(s&&key!==s) continue;
         const list=Preschool.courses[g][key],{count,next}=state(g,key,rounds,entries);
         const history=Progress.history(rounds.filter(r=>r.grade===g&&r.subject===key&&r.trail));
-        const review=list.filter(l=>l.tasks.some(t=>history.get(t.key)?.at(-1)?.ok===false));
+        const review=list.filter(l=>l.tasks.some(t=>{
+          const last=history.get(t.key)?.filter(a=>!a.skill||a.skill===skillFor(l))?.at(-1);
+          return last&&!Progress.independent(last);
+        }));
         if(scope==='all'&&!count&&!history.size&&!entries.some(j=>j.grade===g&&labs[j.task]?.stop?.s===key)) continue;
         rows.push(`<div class="trail-record"><strong>${grades[g].slice(3)} · ${worlds[key]}　${count} / ${list.length} 关</strong>
           <span>${next?'下一关　'+next.title:'全部完成'}</span>
@@ -128,6 +132,11 @@ const Trail=(()=>{
     $('tryNow').onclick=start;
     $('showModel').onclick();
   }
+  function skillFor(l){
+    if(l.s==='zh'&&l.code.startsWith('word')) return ['听音认图','看图带拼音识字','看图识字'][l.g];
+    if(l.s==='en'&&l.code.startsWith('listen')) return l.g?'听句认图':'听音认图';
+    return l.code==='bare'?'独立识字':l.title;
+  }
   function play(s,id){
     const list=Object.hasOwn(themes,s)&&course(s);
     const l=list&&list.find(v=>v.id===id);
@@ -152,14 +161,15 @@ const Trail=(()=>{
           <button hidden class="go" id="advance">下一个 ▶</button>
           <details class="read-along"><summary>家长读题</summary>${q.audio.map(line=>`<p>${escapeText(line)}</p>`).join('')}</details>
         </section>`;
-      let solved=false;
+      let solved=false,hinted=false;
+      $('tip').addEventListener('click',()=>{hinted=true;});
       const tell=(text,...voice)=>{
         $('response').textContent=text;
         say(...(voice.length?voice:[text]));
       };
       function answer(selected,ok,feedback,reply){
         if(solved) return;
-        Progress.answer(round,q,selected,ok);
+        Progress.answer(round,{...q,skill:skillFor(l)},selected,ok,hinted);
         if(!ok){
           tell(feedback||'再试一次',feedback||'再听一次。',...(feedback?[]:q.audio));
           return;
@@ -253,7 +263,7 @@ const Trail=(()=>{
     update();
   }
 
-  function bot(q,answer,tell){
+  function bot(q,answer,tell,level=grade){
     const {directions,step}=Preschool, arrows=Object.keys(directions);
     const arrow=d=>directions[d][2],text=arr=>arr.map(d=>directions[d][3]).join('');
     let timer,running=false,pos=0,energy=false,queue=[],visited=[0];
@@ -267,18 +277,18 @@ const Trail=(()=>{
       <div class="code-strip" aria-live="polite"></div>
       <div class="toys arrows">${['L','U','D','R'].map(d=>`<button data-dir="${d}" aria-label="向${directions[d][3]}">${arrow(d)}</button>`).join('')}</div>
       <div class="toys"><button id="popMove" aria-label="退一步">↶</button>
-      ${grade===2?'<button id="twice" aria-label="重复一步">🔁</button>':''}
-      ${grade?'<button id="launch" class="send">▶ 出发</button>':''}</div>`;
+      ${level===2?'<button id="twice" aria-label="重复一步">🔁</button>':''}
+      ${level?'<button id="launch" class="send">▶ 出发</button>':''}</div>`;
     const field=app.querySelector('.bot-board'),strip=app.querySelector('.code-strip');
     const goal=q.route.at(-1);
     function show(at=-1){
       field.innerHTML=Array.from({length:q.size*q.size},(_,i)=>{
-        const content=pos===i?'🤖':i===goal?'⭐':q.walls.includes(i)?'🪨':i===q.via&&!energy?'🔋':visited.includes(i)?'·':'';
+        const content=pos===i?(q.hero||'🤖'):i===goal?(q.goal||'⭐'):q.walls.includes(i)?(q.blocks?.[q.walls.indexOf(i)]||'🪨'):i===q.via&&!energy?'🔋':visited.includes(i)?'·':'';
         return `<i class="${i===pos?'on':''}">${content}</i>`;
       }).join('');
-      strip.innerHTML=queue.map((d,i)=>`<button aria-label="第${i+1}步向${directions[d][3]}" class="${at===i?'active':''}" ${!grade||running?'disabled':''}>${arrow(d)}</button>`).join('')+(energy?'🔋':'');
+      strip.innerHTML=queue.map((d,i)=>`<button aria-label="第${i+1}步向${directions[d][3]}" class="${at===i?'active':''}" ${!level||running?'disabled':''}>${arrow(d)}</button>`).join('')+(energy?'🔋':'');
       strip.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
-        if(running||!grade) return;
+        if(running||!level) return;
         queue[i]=arrows[(arrows.indexOf(queue[i])+1)%4];show();say(directions[queue[i]][3]);
       });
     }
@@ -288,19 +298,19 @@ const Trail=(()=>{
     function move(i){
       const next=step(pos,queue[i],q.size);
       if(next<0||q.walls.includes(next)){
-        answer(text(queue),false,next<0?'出界啦，换个方向。':'石头挡路了，绕过去。');
+        answer(text(queue),false,next<0?'出界啦，换个方向。':'前面挡住了，绕过去。');
         running=false;
-        if(grade===0) queue.pop();
+        if(level===0) queue.pop();
         show(i);return;
       }
       pos=next;visited.push(pos);
       if(pos===q.via) energy=true;
       show(i);
-      if(grade&&i+1<queue.length){timer=setTimeout(()=>move(i+1),360);return;}
+      if(level&&i+1<queue.length){timer=setTimeout(()=>move(i+1),360);return;}
       running=false;
       if(pos===goal&&(!q.via||energy)){
-        answer(text(queue),true,'到啦！',['机器人拿到星星了！']);
-      }else if(grade){
+        answer(text(queue),true,'到啦！',[q.success||'机器人拿到星星了！']);
+      }else if(level){
         answer(text(queue),false,pos===goal?'还没拿到电池。':'还没到，继续加箭头，或点箭头换方向。');
         show();
       }
@@ -309,19 +319,19 @@ const Trail=(()=>{
       if(running||!d) return;
       if(queue.length>=12){tell('↶','点弯箭头，退一步。');return;}
       queue.push(d);
-      if(grade===0) move(queue.length-1);
+      if(level===0) move(queue.length-1);
       else {reset();show();say(directions[d][3]);}
     }
     app.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>append(b.dataset.dir));
     $('popMove').onclick=()=>{
       if(running) return;
       queue.pop();
-      if(grade) reset();
+      if(level) reset();
       else {if(visited.length>1) visited.pop();pos=visited.at(-1);}
       show();
     };
-    if(grade===2) $('twice').onclick=()=>append(queue.at(-1));
-    if(grade) $('launch').onclick=()=>{
+    if(level===2) $('twice').onclick=()=>append(queue.at(-1));
+    if(level) $('launch').onclick=()=>{
       if(running||!queue.length) return;
       reset();running=true;show();timer=setTimeout(()=>move(0),300);
     };
@@ -331,5 +341,5 @@ const Trail=(()=>{
     };
     show();
   }
-  return {menu,play,report,state};
+  return {menu,play,report,state,bot,skillFor};
 })();
