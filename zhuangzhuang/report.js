@@ -5,6 +5,7 @@ function report(scope=String(grade)){
   const saved=Progress.rounds(), views=allViews();
   const rounds=scope==='all'?saved:saved.filter(r=>r.grade===Number(scope));
   const previous=new Map();
+  const finished=r=>r.answers.length===r.total&&(!r.trail||r.answers.every(a=>a.ok||a.fixed));
   const history=Progress.history(rounds);
   const rows=vocabulary.map(w=>{
     const answers=history.get(w.key)||[];
@@ -19,7 +20,7 @@ function report(scope=String(grade)){
       ${Object.entries(names).map(([s,name])=>`<option value="${s}">${name}</option>`).join('')}</select></div>
     <label class="grade-filter">统计阶段 <select id="scope"><option value="all">全部阶段</option>${grades.map((g,i)=>`<option value="${i}" ${String(i)===scope?'selected':''}>${g}</option>`).join('')}</select></label>
     <p>默认按当前阶段计算掌握程度，点读次数跨阶段累计。选“全部阶段”可看完整历史。</p>
-    <div id="summary"></div>
+    <div id="summary"></div><div id="trailReport"></div>
     <p>每题按第一次作答统计。重试成功保留原成绩，未答的题不计入正确率。本机文件随浏览器站点数据一起清除，建议连接私库。</p>
     <div class="actions"><a class="primary" href="#sample">🎧 英语抽检</a><a class="pill" href="#review">🌱 到期复习</a></div>
   </section>
@@ -66,7 +67,7 @@ function report(scope=String(grade)){
   function render(){
     const subject=$('subject').value;
     const list=rounds.filter(r=>!subject||r.subject===subject);
-    const completed=list.filter(r=>r.answers.length===r.total);
+    const completed=list.filter(finished);
     const answers=list.flatMap(r=>r.answers);
     $('summary').innerHTML=`<div class="metrics"><b>完成 ${completed.length} 轮</b><b>已答 ${answers.length} 题</b><b>首次正确率 ${rate(answers)}</b><b>订正 ${answers.filter(a=>a.fixed).length} 题</b></div>
       <h3>最近 7 天 · 首次正确率</h3><div class="trend">${Array.from({length:7},(_,i)=>{
@@ -74,6 +75,11 @@ function report(scope=String(grade)){
         const items=answers.filter(a=>Progress.date(a.at)===Progress.date(d));
         return `<div><strong>${rate(items)}</strong><div class="track"><i style="height:${percent(items)||0}%"></i></div>${d.getMonth()+1}/${d.getDate()}<small>${items.length}题</small></div>`;
       }).join('')}</div>`;
+    $('trailReport').innerHTML=Trail.report(scope,rounds,subject);
+    app.querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>{
+      selectGradeIndex(Number(b.dataset.retry));
+      location.hash=b.dataset.stop;
+    });
     $('words').hidden=['math','robot'].includes(subject);
     $('topic').innerHTML='<option value="">全部词库</option>'+Object.entries(topics)
       .filter(([,t])=>!subject||t.words[0].subject===subject)
@@ -84,7 +90,7 @@ function report(scope=String(grade)){
     const past=new Map();
     const counts={en:{tested:0,mastered:0,pending:0},zh:{tested:0,mastered:0,pending:0}};
     const entries=list.map(r=>{
-      const full=r.answers.length===r.total;
+      const full=finished(r);
       const group=[r.subject,r.grade,r.title,r.mode].join('/');
       const last=previous.get(group);
       const delta=full&&last?percent(r.answers)-percent(last.answers):null;

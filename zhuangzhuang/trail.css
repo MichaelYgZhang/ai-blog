@@ -1,0 +1,181 @@
+/* A fold-out route for each guide, with the same green action throughout. */
+.trail{--wash:#ffefe8;--rim:#f79d89;--land:#a8dda6;--sky:#ffdfbb;--dark:#9b3937;max-width:900px;margin:auto}
+.trail-en{--wash:#e3f6ff;--rim:#66b8e0;--land:#67cadd;--sky:#ade2ff;--dark:#165e97}
+.trail-math{--wash:#fff4cc;--rim:#f5b744;--land:#fed57a;--sky:#fff1a6;--dark:#84510d}
+.trail-robot{--wash:#ebeaff;--rim:#a797ea;--land:#9b98f6;--sky:#b8c1ff;--dark:#4e428c}
+.trail-science{--wash:#ddfaf3;--rim:#50c7b5;--land:#64d2bb;--sky:#abedff;--dark:#11675f}
+.trail-create{--wash:#ffede0;--rim:#ff9e61;--land:#ffb079;--sky:#ffcfda;--dark:#a24021}
+.trail-hero{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:7%;overflow:hidden;background:linear-gradient(165deg,var(--sky),var(--wash) 78%);border:5px solid #fff;border-radius:36px;box-shadow:0 6px var(--rim);padding:26px 4% 22px}
+.trail-hero:before,.trail-hero:after{content:"";position:absolute;z-index:-1;width:100%;height:70%;bottom:-40%;left:-22%;border-radius:100%;background:var(--land);transform:rotate(7deg)}
+.trail-hero:after{left:30%;bottom:-46%;transform:rotate(-8deg);border-top:8px solid #ffffff85}
+.buddy-scene{position:relative;width:34%;max-width:245px}
+.buddy-scene span{position:absolute;right:-7%;top:-10%;font-size:clamp(32px,6vw,65px);transform:rotate(12deg)}
+.trail-title>div,.coach,.route-score,.steps-path,.toys,.plates,.picks,.wagons,.code-strip{display:flex;align-items:center;justify-content:center;gap:12px}
+.trail-title h2{font-weight:950;font-size:clamp(24px,4vw,38px);line-height:1.25}
+.trail-title p{margin:6px 0 18px;color:var(--dark)}
+#mapVoice,#tip{flex-shrink:0;background:white;border-radius:100%;width:48px;height:48px;box-shadow:0 4px #36486520;font-size:22px}
+.trail .go,.toys .send{display:inline-flex;align-items:center;justify-content:center;background:#087b5c;color:white;border-radius:40px;box-shadow:0 6px #045343,0 0 0 3px white;padding:10px 32px;font-size:23px;min-height:56px;font-weight:900}
+.trail .go:disabled,.toys button:disabled{opacity:.55}
+.trail-title .go{width:100%}
+.route-score{margin:26px auto 16px;gap:18px}
+.route-score progress{accent-color:#079775;width:min(50%,320px)}
+.journey{background:#fffdf8;border-radius:32px;box-shadow:0 5px #ccdeea;padding:4px 28px}
+.chapter{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:14px;padding:20px 0}
+.chapter+.chapter{border-top:2px dashed #dae6ed}
+.chapter h3{display:flex;align-items:center;gap:10px;font-size:19px}
+.chapter h3 span{font-size:32px}
+.steps-path{flex-wrap:wrap;justify-content:flex-start;gap:16px 12px}
+.steps-path a{display:grid;place-items:center;color:var(--dark);background:var(--wash);width:54px;height:54px;border-radius:44%;box-shadow:0 5px var(--rim);font-size:21px}
+.steps-path a.earned{background:#ffefad;box-shadow:0 5px #e6ab3e}
+.steps-path a[aria-current]{background:#087b5c;color:#fff;outline:3px solid #77e0b2;outline-offset:3px;box-shadow:0 4px #024637}
+.trail-record{display:flex;gap:6px 20px;flex-wrap:wrap;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #b7d7ec}
+.trail-record small{width:100%}
+.trail-record button{padding:8px;color:#215bb1;text-decoration:underline}
+body[data-page=play] main{max-width:880px;padding-top:12px}
+body[data-page=play] header{margin-bottom:12px}
+.game,.victory{background:var(--wash);border:4px solid white;border-radius:38px;box-shadow:0 6px var(--rim);text-align:center;padding:16px clamp(10px,3vw,36px) 28px}
+.game .stars{letter-spacing:.05em;font:800 20px/1.3 sans-serif;color:var(--dark)}
+.coach{margin:12px auto;gap:10px}
+.coach svg{width:clamp(65px,15%,112px);flex-shrink:0}
+#hear,#explainIt{position:relative;font-size:clamp(19px,3vw,26px);line-height:1.32;background:#fff;min-height:54px;padding:12px 20px;border-radius:26px;box-shadow:0 4px #36486515}
+#hear:before,#explainIt:before{content:"";position:absolute;left:-9px;top:calc(50% - 9px);border-right:12px solid white;border-block:9px solid transparent}
+.clue{font-size:clamp(35px,7vw,68px);line-height:1.4;margin:14px auto;letter-spacing:.04em;overflow-wrap:anywhere}
+.clue.wide,.game-tray .clue{font-size:clamp(23px,4.2vw,40px);max-width:22em;line-height:1.22}
+.picks,.plates{align-items:stretch;max-width:710px;margin:18px auto;gap:clamp(8px,2vw,18px)}
+.picks button,.plate,.predict{background:white;border:4px solid transparent;border-radius:26px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;max-width:270px;min-height:clamp(116px,20vw,178px);line-height:1.22;font-size:clamp(37px,8vw,78px);box-shadow:0 7px var(--rim);overflow-wrap:anywhere;padding:10px 4px}
+.picks button svg,.wagons svg{max-height:114px;max-width:100%}
+.picks button small{display:block;margin:6px 0;font-size:clamp(17px,3vw,29px);line-height:1.25;color:var(--dark)}
+.picks button.oops{border-color:#f39981}
+.picks button.show-me,.picks button.hit{border-color:#15996b;background:#effff6;box-shadow:0 6px #15996b}
+.picks button.hit{animation:trail-pop .4s ease-out}
+@keyframes trail-pop{50%{transform:scale(1.08) rotate(-3deg)}}
+.response{color:var(--dark);margin:12px auto;font-size:clamp(18px,3vw,24px);min-height:1.5em;overflow-wrap:anywhere}
+.trail-math .picks button{font-size:clamp(29px,5vw,54px)}
+.read-along{padding:0;border:0;margin-top:15px;text-align:left;font-size:16px;font-weight:600}
+.read-along summary{justify-content:center;font-size:14px;min-height:34px}
+.wagons span{font-size:clamp(38px,10vw,66px)}
+.wagons:has(span) i{position:relative;border-radius:15px 15px 6px 6px;background:#fff9d6}
+.wagons:has(span) i:after{position:absolute;content:"";left:10%;bottom:-9px;width:11px;height:11px;background:var(--ink);border-radius:50%;box-shadow:30px 0 var(--ink)}
+.trail-math .picks.piles button,.trail-math.game-order .picks button{font-size:clamp(23px,4vw,38px)}
+.game-order .picks button{font-size:clamp(26px,5vw,51px);min-height:98px}
+.game-order .picks button:disabled{opacity:.27}
+.wagons{border-bottom:6px double var(--rim);width:fit-content;margin:auto;padding:10px 0;gap:8px}
+.wagons i{display:grid;place-items:center;border-radius:15px;border:2px dashed var(--rim);background:#ffffffa6;min-width:clamp(54px,14vw,104px);max-width:22vw;min-height:68px;padding:6px;font:inherit;font-size:clamp(20px,4vw,36px);line-height:1.2;overflow-wrap:anywhere}
+.plates{margin-top:36px}
+.plate{position:relative;border:8px double #de9d54;border-radius:45%;background:#fffdf4;max-width:400px;padding:25px 14px 12px;font-size:clamp(26px,5vw,42px)}
+.plate span{position:absolute;top:-31px;font-size:42px}
+.plate b{font-weight:400}
+.toys{gap:10px;margin:14px auto}
+.toys button{background:white;min-height:55px;min-width:60px;padding:6px 14px;box-shadow:0 5px var(--rim);border-radius:18px;font-size:29px}
+.toys .send{font-size:22px;padding:8px 22px}
+.game-bot{background:#202e5a;color:#fff}
+.game-bot .stars,.game-bot .response{color:#ffedaf}
+.game-bot .coach,.game-bot .toys{color:#243651}
+.bot-board{display:grid;grid-template-columns:repeat(var(--grid),1fr);margin:auto;width:min(76vw,36vh,348px);gap:5px}
+.bot-board i{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;background:#41558a;box-shadow:0 3px #132449;font:normal clamp(27px,5vh,49px)/1 sans-serif}
+.bot-board .on{background:#71b8e8}
+.code-strip{margin:14px auto 10px;flex-wrap:wrap;gap:6px;min-height:44px;background:#101c3f;border-radius:18px;max-width:570px}
+.code-strip button{font-size:25px;line-height:1;min-width:42px;min-height:42px;border-radius:12px}
+.code-strip button.active{background:#ffb545}
+.prize{margin:20px auto;font-size:99px;animation:trail-pop .65s ease-out}
+.victory h2{margin-bottom:18px}
+
+.atelier .coach{margin-top:0}
+.atelier small{color:#226256}
+.predict{font-size:21px;flex:0 1 180px;min-height:100px}
+.predict span{display:block;font-size:42px}
+.mini-lab{position:relative;height:clamp(135px,28vh,260px);max-width:590px;margin:12px auto;border-radius:28px;border:5px solid white;overflow:hidden;background:#acdeff;font-size:clamp(36px,8vw,72px)}
+.mini-lab>*{position:absolute;line-height:1.2;transform:translate(-50%,-50%);font-style:normal;transition:top 1.2s ease,left 1.3s ease-out,opacity .75s,scale 1.2s}
+.mini-lab span{left:14%;top:54%}
+.mini-lab b,.mini-lab em{top:50%;left:50%}
+.sim-water{background:linear-gradient(#c5edff 40%,#f4fdff 40% 43%,#4fc2e8 43%,#2984d3)}
+.sim-water span{top:74%}
+.sim-water b{top:18%}
+.sim-water.ran b{top:40%}
+.sim-water.ran.outcome-1 b{top:80%}
+.sim-machine{background:linear-gradient(#ffeeb0,#ffc57e)}
+.sim-machine b{left:78%}
+.sim-machine.ran.outcome-0 b{left:31%}
+.sim-light{background:linear-gradient(90deg,#496191,#fff6cd)}
+.sim-light b{filter:brightness(.1);left:64%;transform-origin:0 0}
+.sim-light.ran b{scale:1.65}
+.sim-light.ran.outcome-1 b{scale:.6}
+.sim-motion{background:linear-gradient(#c8edff 0 36%,#9dcd73 36% 47%,#73819c 47% 83%,#9dcd73 83%)}
+.sim-motion.outcome-1{background:linear-gradient(#c8edff 0 36%,#9dcd73 36% 47%,#b29074 47% 83%,#9dcd73 83%)}
+.sim-motion b{left:14%;scale:-1 1;translate:-100% 0}
+.sim-motion span{left:90%;top:29%;font-size:.65em}
+.sim-motion.ran b{left:84%}
+.sim-motion.ran.outcome-1 b{left:39%}
+.sim-life{background:linear-gradient(#ccefff 0 64%,#addd85 64%)}
+.sim-life span{top:21%;font-size:.65em}
+.sim-life em,.sim-life.ran b{opacity:0}
+.sim-life.ran em{opacity:1}
+.observed{display:flex;justify-content:center;gap:8px}
+.observed>div{flex:1;max-width:540px}
+.observed .mini-lab{font-size:clamp(25px,5vw,56px)}
+.mural,.stamps{display:grid;gap:4px;max-width:min(96%,47vh,425px);margin:auto}
+.mural{grid-template-columns:repeat(5,1fr);border:5px solid white;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 4px #37436a24;background:#fffdf5;gap:0}
+.mural-garden{background:linear-gradient(#addefb,#edfaff 36%,#b8e582 36%,#82c86d)}
+.mural-town{background:linear-gradient(#afe0ff,#d8f2ff 38%,#9cd879 38% 60%,#7488a0 60% 80%,#a1d481 80%)}
+.mural-ocean{background:linear-gradient(#cdf5ff 0 16%,#6cdbef 16%,#2874b1 86%,#fcdea2 86%)}
+.mural-paper{background:#fffdf7}
+.mural>*{aspect-ratio:1;display:grid;place-items:center;font:normal clamp(23px,5.8vh,52px)/1 sans-serif;min-width:0;overflow:hidden}
+.mural button{outline:1px dashed #356ca631;outline-offset:-1px}
+.mural button:focus-visible{outline:3px solid #133e87}
+.mirror:after{content:"";position:absolute;inset:0 50% 0 auto;border-right:2px dashed #e59056;pointer-events:none}
+.stamps{grid-template-columns:repeat(6,1fr);margin-top:16px;max-width:432px}
+.stamps button{font-size:clamp(23px,4vh,34px);background:white;border-radius:12px;min-height:44px;line-height:1.2}
+.stamps [aria-pressed=true]{background:#fff5af;box-shadow:inset 0 0 0 3px #0f8465}
+.atelier .actions{margin-bottom:4px}
+@media(max-width:690px){
+  .chapter{display:block;padding:14px 0 19px}
+  .chapter h3{font-size:17px;margin-bottom:8px}
+  .chapter h3 span{font-size:24px}
+  .steps-path{gap:14px 11px}
+  .steps-path a{width:46px;height:46px;font-size:18px}
+  .journey{padding:4px 16px}
+  .trail-hero{padding:20px 8px 18px;gap:4%}
+  .trail-title>div{gap:5px}
+  .trail-title h2{font-size:clamp(18px,5vw,27px)}
+  .trail-title p{font-size:14px;line-height:1.3;margin:5px 0 12px}
+  .trail-title .go{font-size:20px;min-height:46px;padding:6px 12px}
+  #mapVoice,#tip{width:44px;height:44px;font-size:19px}
+  .game{border-radius:26px;padding:12px 8px 20px}
+  .game .stars{font-size:16px}
+  .coach{gap:5px}
+  .coach svg{width:56px}
+  #hear,#explainIt{font-size:18px;padding:10px 12px}
+  .picks button{border-radius:18px;font-size:clamp(32px,9vw,52px)}
+  .picks button small{font-size:16px}
+  .game-order .picks button{font-size:clamp(21px,6vw,31px)}
+  .trail-math.game-order .wagons i{font-size:20px}
+  .toys button{padding:5px 9px;min-width:50px;min-height:50px}
+  .toys .send{padding:6px 18px;min-height:48px}
+  .trail .go{font-size:20px;padding:10px 23px}
+  .arrows{gap:7px}
+  .predict{flex:1;font-size:16px}
+  .mural>*{font-size:min(10vw,6vh)}
+}
+@media(prefers-reduced-motion:reduce){
+  .mini-lab>*{transition:none}
+  .prize,.picks button.hit{animation:none}
+}
+
+.examples{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px auto 24px}
+.examples button{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 calc(50% - 8px);min-width:0;max-width:204px;background:white;border:3px solid transparent;border-radius:22px;box-shadow:0 4px var(--rim);padding:8px 4px}
+.examples button[aria-pressed=true]{border-color:#16875c;background:#effff6}
+.examples button>span,.examples .emoji{display:block;font-size:clamp(32px,min(5.5vh,10vw),56px);line-height:1.25}
+.examples button>span{width:100%}
+.examples svg{height:clamp(60px,9vh,98px)}
+.examples strong{font-size:clamp(25px,5vw,38px);line-height:1.24;overflow-wrap:anywhere}
+.examples small{display:block;font-size:18px;color:var(--dark)}
+.trail-en .examples strong{font-size:clamp(17px,3.7vw,24px)}
+.trail-zh .examples button:has(small){flex-basis:calc(33.33% - 9px)}
+.trail-zh .picks button:has(small){font-size:clamp(27px,5vw,56px)}
+@media(max-height:740px){
+  .bot-board{width:min(64vw,32vh)}
+  .game-bot .coach,.game-bot .toys,.game-bot .response{margin-block:7px}
+  .game-bot .code-strip{min-height:38px;margin:8px auto}
+  .game-bot .coach svg{width:48px}
+  .game-bot .toys button{min-height:44px;padding-block:2px}
+}

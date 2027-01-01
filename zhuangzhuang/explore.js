@@ -32,11 +32,11 @@ const stages=['暂未观察','在帮助下完成','独立完成','主动探索�
 const origins={shared:'一起选的',child:'孩子自选',parent:'家长安排'};
 const labList=Object.values(labs).filter(t=>t.group!=='make'&&!t.problems);
 const research=()=>grade<8?[]:Object.values(labs).filter(t=>t.problems).map(t=>taskFor(t.id,grade));
-const available=j=>Object.hasOwn(labs,j.task)&&(!labs[j.task].problems||j.grade>=8);
+const available=j=>Object.hasOwn(labs,j.task)&&(!labs[j.task].stop||labs[j.task].stop.g===j.grade)&&(!labs[j.task].problems||j.grade>=8);
 const inGrade=()=>Progress.journals().filter(j=>j.grade===grade&&available(j));
 const draftFor=id=>inGrade().reverse().find(j=>j.task===id&&!j.done);
 function nextLab(){
-  const history=inGrade().filter(j=>labs[j.task].group!=='make').reverse();
+  const history=inGrade().filter(j=>!labs[j.task].stop&&labs[j.task].group!=='make').reverse();
   const ongoing=history.find(j=>!j.done);
   if(ongoing) return taskFor(ongoing.task,grade);
   const today=Progress.date(Date.now());
@@ -61,7 +61,7 @@ function fieldBanner(){
 }
 function science(group){
   if(!Object.hasOwn(labGroups,group)||group==='make'){
-    const done=new Set(inGrade().filter(j=>j.done&&labs[j.task].group!=='make').map(j=>j.task));
+    const done=new Set(inGrade().filter(j=>j.done&&!labs[j.task].stop&&labs[j.task].group!=='make').map(j=>j.task));
     const pool=[...labList,...research()];
     app.innerHTML=header('科学探索乐园')+fieldBanner()+`<div class="bar"><h2>探索地图 · ${done.size}/${pool.length}</h2><a class="pill" href="#journal">📔 作品屋</a></div>
       <nav class="topics map">${Object.entries(labGroups).filter(([k])=>k!=='make').map(([k,[icon,label]])=>`<a href="#science/${k}">
@@ -132,6 +132,7 @@ function tracks(j,editable=false){
 }
 function labPage(id,resumeId){
   if(!Object.hasOwn(labs,id)) return science();
+  if(labs[id].stop) return Trail.play(labs[id].stop.s,labs[id].stop.id);
   if(labs[id].problems&&grade<8) return science(labs[id].group);
   const t=taskFor(id,grade), make=t.group==='make', study=Boolean(t.problems), open=study||make;
   const j=(resumeId?inGrade().find(v=>v.id===resumeId&&!v.done&&v.task===id):draftFor(id))||newJournal(id);
@@ -239,16 +240,16 @@ function entry(id){
   const t=taskFor(j.task,j.grade), make=t.group==='make';
   app.innerHTML=header('探索手记','journal','<a class="pill" href="#subjects">学科</a>')+`<section class="panel record">
     <h2>${t.icon} ${t.title}</h2><p>${grades[j.grade]} · ${timestamp(j.done||j.updated)} · ${j.done?'已完成':'进行中'}</p>
-    <div class="field-note">${t.problems?'分析方法':make?'我的想法':'我猜'} · ${escapeText(j.guess)||'还没选'}
+    <div class="field-note">${t.stop&&!j.guess?(make?'我的画':'模拟实验'):(t.problems?'分析方法':make?'我的想法':'我猜')+' · '+(escapeText(j.guess)||'还没选')}
     ${j.result?'<p>观察 · '+escapeText(j.result)+'</p>':''}</div>${j.tracks?tracks(j):''}
-    ${t.problems?`<p>${t.context}</p>${j.done?`<p>参考思路 · ${t.why}</p>`:''}`:''}${j.pixels?painting(j):''}<p>${escapeText(j.data)}</p><p>${analysisOf(j.data)}</p><p>${escapeText(j.notes)}</p>
+    ${t.problems?`<p>${t.context}</p>${j.done?`<p>参考思路 · ${t.why}</p>`:''}`:''}${j.pixels?painting(j):''}${t.stop?Workshop.preview(t.stop,j):`<p>${escapeText(j.data)}</p><p>${analysisOf(j.data)}</p>`}<p>${escapeText(j.notes)}</p>
     ${j.done?`<p>${t.next}</p>${parentFields(j)}<p id="entryState" role="status"></p>`:''}
     <div class="actions"><button class="primary" id="returnTask">${j.done?'再试一次':'继续探索'} ▶</button>
       <a class="pill" href="#${make?'create':'science/'+t.group}">更多活动</a>
       <a class="pill" href="#create">🛠️ 跨学科项目</a></div></section>`;
   $('returnTask').onclick=()=>{
     selectGradeIndex(j.grade);
-    location.hash='lab/'+j.task+(j.done?'':'/'+j.id);
+    location.hash=t.stop?'play/'+t.stop.s+'/'+t.stop.id:'lab/'+j.task+(j.done?'':'/'+j.id);
   };
   if(j.done) bindParent(j,()=>{Progress.saveJournal(j);$('entryState').textContent='已记录本次观察';});
 }

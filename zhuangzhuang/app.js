@@ -116,7 +116,7 @@ function awards(){
 function levelBar(section){
   const links={cars:'motion',construction:'machine',animals:'life'};
   const story=grade>=3?`<a class="pill" href="#reader/${section}">📖 ${grade>=8?"研读案例":"小故事"}</a>`:`<a class="pill" href="#book/${section}">📖 听绘本</a>`;
-  return `<div class="level-bar">${section==='en'&&location.hash==='#en'?'':gradePicker()}
+  return `<div class="level-bar">${section==='en'&&['#en','#library/en'].includes(location.hash)?'':gradePicker()}
     <span>${levelGoals[grade]}</span>${story}${links[section]?`<a class="pill" href="#science/${links[section]}">🔬 动手试试</a>`:""}</div>`;
 }
 function language(subject) {
@@ -140,7 +140,7 @@ function route(){
   cleanup=null;
   stopVoice();
   const [page,arg,mode,group]=location.hash.slice(1).split('/');
-  if(page==='subjects'&&!pickedGrade){
+  if(['subjects','play'].includes(page)&&!pickedGrade){
     location.replace('#home');
     return;
   }
@@ -151,7 +151,12 @@ function route(){
     math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily,
     science:()=>science(arg),lab:()=>labPage(arg,mode),create:studio,book:()=>pictureBook(arg),journal,entry:()=>entry(arg),parking,phonics
   };
-  if(Object.hasOwn(playgrounds,page)) cards(page,0,arg);
+  if(page==='play'){
+    Trail.play(arg,mode);
+    if(!app.querySelector('h1')) return;
+  }else if(page==='library'&&Object.hasOwn(worlds,arg)) pages[arg]();
+  else if(grade<3&&!arg&&Object.hasOwn(worlds,page)) Trail.menu(page);
+  else if(Object.hasOwn(playgrounds,page)) cards(page,0,arg);
   else if(Object.hasOwn(pages,page)) pages[page](); else home();
   document.title=page && page!=='home' ? app.querySelector('h1').textContent+' · 壮壮成长乐园' : '壮壮成长乐园';
   window.scrollTo(0,0);
@@ -161,6 +166,10 @@ window.addEventListener('pagehide',stopVoice);
 app.addEventListener('change',e=>{
   if(e.target.id!=='grade') return;
   selectGradeIndex(Number(e.target.value));
+  if(location.hash.startsWith('#library/')){
+    location.hash=location.hash.split('/')[1];
+    return;
+  }
   const unit=location.hash.match(/^#cards\/(level|zh)\d+/);
   if(unit&&location.hash!=='#cards/'+unit[1]+grade){
     location.hash='cards/'+unit[1]+grade;

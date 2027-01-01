@@ -48,7 +48,7 @@ function cards(topic,start=0,filter){
     $('picture').innerHTML=illustration(w);
     $('word').textContent=w.e;
     $('meaning').textContent=w.z;
-    $('model').textContent=lang==='en'&&grade>=2?lesson(w,grade).line:'';
+    $('model').textContent=w.py|| (lang==='en'&&grade>=2?lesson(w,grade).line:'');
     $('job').textContent='';
     if(!site && grade>2 && w.p) $('job').textContent=w.p;
     tiles.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===index)));

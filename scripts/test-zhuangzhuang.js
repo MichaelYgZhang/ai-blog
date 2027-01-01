@@ -15,7 +15,7 @@ function setup(store=new Map(),extras={},loadApp=false){
   };
   const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning,...extras});
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','science','studio','explore','field-art','report']){
+  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','science','studio','explore','field-art','report','preschool','workshop','trail']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
   if(loadApp){
@@ -383,4 +383,120 @@ test('unscored observations survive reload, merge, export, invalid import and gr
     assert.throws(()=>other('Progress.restore('+JSON.stringify(broken)+')'));
   }
   assert.equal(other('Progress.journals().length'),2);
+});
+
+test('all three preschool routes have distinct activities, stable IDs and usable picture choices',()=>{
+  const run=setup();
+  const courses=run('Preschool.courses');
+  assert.equal(courses.length,3);
+  const stages=new Set(),notebooks=new Set();
+  for(const [g,subjects] of courses.entries()){
+    assert.deepEqual(Object.keys(subjects),['zh','en','math','robot','science','create']);
+    for(const [s,levels] of Object.entries(subjects)){
+      assert.ok(levels.length>=12);
+      for(const [i,l] of levels.entries()){
+        const key=[g,s,l.id].join('/');
+        assert.ok(!stages.has(key),key);
+        stages.add(key);
+        assert.equal(l.index,i);
+        assert.ok(l.icon&&l.title&&l.tasks.length&&l.tasks.length<=5,key);
+        assert.equal(new Set(l.tasks.map(t=>t.key)).size,l.tasks.length,key);
+        for(const t of l.tasks){
+          assert.ok(t.label&&!JSON.stringify(t).includes('undefined'),key);
+          if(l.journal){
+            assert.ok(!notebooks.has(l.journal)&&run(`labs['${l.journal}'].stop.g`)===g,key);
+            notebooks.add(l.journal);
+            if(s==='create') assert.equal(t.palette.length,12);
+            else{
+              assert.equal(t.trials.length,g===2?2:1);
+              for(const trial of t.trials){
+                assert.equal(new Set(trial.options).size,2,t.label);
+                assert.ok(trial.options[trial.result]);
+              }
+            }
+            continue;
+          }
+          assert.ok(t.audio.every(line=>typeof line==='string'&&line.length),key);
+          if(t.kind==='choose'){
+            assert.equal(t.expected,t.options[0].label);
+            assert.ok(t.options.length>=2,t.label);
+            const pictures=t.options.map(o=>o.art||o.face);
+            assert.equal(new Set(pictures).size,t.options.length,t.label);
+          }else if(t.kind==='order'){
+            const choices=t.spare?[...t.tiles,t.spare]:t.tiles;
+            assert.equal(new Set(choices.map(o=>o.art||o.face)).size,choices.length,t.label);
+          }else if(t.kind==='tray'){
+            assert.ok(+t.expected>=0&&+t.expected<=10);
+            if(t.share) assert.equal(+t.expected*2,t.start);
+          }else assert.equal(t.kind,'bot');
+        }
+      }
+    }
+  }
+  assert.equal(run('topics.zh0.words.length'),40);
+  assert.ok(run(`[0,1,2].every(g=>topics['zh'+g].words.every(w=>w.py&&byKey.get(w.key)===w))`));
+  assert.ok(run('Preschool.courses[1].zh.some(l=>l.tasks[0].reading)&&Preschool.courses[1].zh.some(l=>l.code==="bare"&&!l.tasks[0].reading)'));
+  assert.ok(!courses[0].zh.some(l=>l.code==='poem')&&courses[2].zh.some(l=>l.code==='poem'));
+  assert.ok(courses[1].en.some(l=>l.tasks[0].tiles?.length===2));
+  assert.ok(courses[2].en.some(l=>l.tasks[0].tiles?.length===3));
+  assert.ok(courses[2].math.some(l=>l.code==='ten'));
+});
+
+test('every preschool robot route reaches the star with its battery and never crosses a wall',()=>{
+  const run=setup();
+  assert.equal(run(`Preschool.courses.flatMap(c=>c.robot).filter(l=>{
+    const q=l.tasks[0];
+    const moves=[...q.path];
+    let pos=0,charged=false;
+    for(const d of moves){
+      pos=Preschool.step(pos,d,q.size);
+      if(pos===-1||q.walls.includes(pos)) return false;
+      if(pos===q.via) charged=true;
+    }
+    return moves.length<=12&&pos>0&&pos===q.route.at(-1)&&(!q.via||charged);
+  }).length`),60);
+});
+
+test('a missed last question resumes after reload and a correction earns progress without rewriting accuracy',()=>{
+  const store=new Map(),run=setup(store);
+  run(`const level=Preschool.courses[1].zh[0];
+    const r={...Progress.start('zh',level.title,'闯关 1',level.tasks.length,1),trail:level.id};
+    for(const t of level.tasks.slice(0,-1)) Progress.answer(r,t,t.expected,true);
+    Progress.answer(r,level.tasks.at(-1),'错了',false);`);
+  const again=setup(store);
+  assert.equal(again('Trail.state(1,"zh").count'),0);
+  assert.equal(again('Trail.state(1,"zh").drafts.size'),1);
+  again(`const l=Preschool.courses[1].zh[0], old=Trail.state(1,'zh').drafts.get(l.id);
+    Progress.answer(old,l.tasks.at(-1),l.tasks.at(-1).expected,true);`);
+  const other=setup();
+  other('Progress.restore('+again('JSON.stringify(Progress.validate(Progress.snapshot()))')+')');
+  assert.equal(other('Trail.state(1,"zh").count'),1);
+  assert.equal(other('Trail.state(1,"zh").next.index'),1);
+  assert.equal(other('Trail.state(2,"zh").count'),0);
+  assert.equal(other('Trail.state(1,"en").count'),0);
+  assert.equal(other('Progress.rounds()[0].answers.at(-1).ok'),false);
+  assert.equal(other('Progress.rounds()[0].answers.at(-1).fixed'),true);
+  assert.match(other('const worlds={zh:"中文"};Trail.report("1",Progress.rounds(),"zh")'),/可再练/);
+});
+
+test('simulations and stamp art restore through the family JSON without entering scored exercises',()=>{
+  const run=setup();
+  const exportJSON=run(`grade=2;
+    const art=Preschool.courses[2].create.at(-1), experiment=Preschool.courses[2].science[0];
+    const j=newJournal(art.journal);
+    j.data='0:0,1:1';j.step=3;j.done=Date.now();Progress.saveJournal(j);
+    const sim=newJournal(experiment.journal);
+    sim.guess='浮';sim.result='水果浮起来';sim.step=2;Progress.saveJournal(sim);
+    JSON.stringify(Progress.validate(Progress.snapshot()))`);
+  const other=setup();
+  other('grade=2;Progress.restore('+exportJSON+');');
+  assert.equal(other('Trail.state(2,"create").count'),1);
+  assert.equal(other('Trail.state(2,"science").drafts.size'),1);
+  assert.equal(other('Trail.state(1,"create").count'),0);
+  assert.equal(other('Progress.rounds().length'),0);
+  assert.equal(other('nextLab().id'),'motion1');
+  const preview=other(`const art=Preschool.courses[2].create.at(-1);
+    Workshop.preview(art,Progress.journals().find(j=>j.task===art.journal))`);
+  assert.equal((preview.match(/🔴/g)||[]).length,2);
+  assert.doesNotMatch(other(`Workshop.preview(art,{data:'<script>,2:52,0:0'})`),/<script>/);
 });
