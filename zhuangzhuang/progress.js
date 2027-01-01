@@ -83,19 +83,44 @@ const Progress = (() => {
     write('zz.views',data);
     changed();
   }
+  // Keep open-ended work out of scored rounds. Each attempt is its own record.
+  function journals(){return read('zz.journals',[]);}
+  function saveJournal(item){
+    const entries=journals().filter(v=>v.id!==item.id);
+    item.updated=Math.max(Date.now(),(item.updated||0)+1);
+    entries.push(item);
+    write('zz.journals',entries);
+    changed();
+  }
   function snapshot(){
-    return {version:1,rounds:rounds(),views:allViews()};
+    const entries=journals();
+    const data={version:1,rounds:rounds(),views:allViews()};
+    // Older clients must refuse to overwrite new records they cannot read.
+    return entries.length?{...data,version:2,journals:entries}:data;
   }
   function validate(data){
     const invalid=()=>{throw Error('记录格式不匹配，已停止合并');};
     const text=s=>typeof s==='string';
     const time=n=>Number.isSafeInteger(n)&&n>=0;
-    if(!data || (data.version!==1 && !(data.exportedAt && !data.version)) ||
+    if(!data || (![1,2].includes(data.version) && !(data.exportedAt && !data.version)) ||
        !Array.isArray(data.rounds)||!data.views||typeof data.views!=='object'||Array.isArray(data.views)) invalid();
+    const stage=g=>time(g)&&g<grades.length;
+    if(data.version===2){
+      if(!Array.isArray(data.journals)) invalid();
+      for(const j of data.journals){
+        if(!j || !text(j.id)||!/^j[a-z0-9]+$/.test(j.id)||!time(j.updated)||!stage(j.grade)||
+           !text(j.task)||!/^[a-z]+[0-9]+$/.test(j.task)||!time(j.start)||!time(j.done)||
+           !time(j.step)||j.step>3||!text(j.guess)||!text(j.result)||!text(j.notes)||
+           !text(j.data)||(j.pixels!==undefined&&(!text(j.pixels)||!/^[0-6]{64}$/.test(j.pixels)))||
+           (j.tracks!==undefined&&(!Array.isArray(j.tracks)||j.tracks.length!==2||!j.tracks.every(v=>v===null||(time(v)&&v<=10))))||
+           !['child','parent','shared'].includes(j.source)||
+           !Array.isArray(j.skills)||j.skills.length!==8||!j.skills.every(v=>time(v)&&v<=3)) invalid();
+      }
+    }else if(data.journals!==undefined) invalid();
     for(const r of data.rounds){
       if(!r||!text(r.id)||!r.id.startsWith(prefix)||!time(r.start)||!time(r.updated)||
         !['en','zh','robot','math'].includes(r.subject)||!text(r.title)||!text(r.mode)||
-        !time(r.grade)||r.grade>7||!time(r.total)||!Array.isArray(r.answers)||
+        !stage(r.grade)||!time(r.total)||!Array.isArray(r.answers)||
         !r.answers.length||r.answers.length>r.total) invalid();
       for(const a of r.answers){
         if(!a||!text(a.key)||!text(a.label)||!text(a.selected)||!text(a.expected)||
@@ -127,7 +152,13 @@ const Progress = (() => {
       combined[key]={label:prev.label,first:Math.min(prev.first??prev.at,v.first??v.at),
         at:Math.max(prev.at,v.at),count:total(counts),counts};
     }
-    return {version:1,rounds:[...records.values()].sort((x,y)=>x.start-y.start||x.id.localeCompare(y.id)),views:combined};
+    const result={version:1,rounds:[...records.values()].sort((x,y)=>x.start-y.start||x.id.localeCompare(y.id)),views:combined};
+    const entries=new Map();
+    for(const j of [...(a.journals||[]),...(b.journals||[])]){
+      const old=entries.get(j.id);
+      if(!old || (j.done&&!old.done) || (!!j.done===!!old.done&&j.updated>old.updated)) entries.set(j.id,j);
+    }
+    return entries.size?{...result,version:2,journals:[...entries.values()].sort((x,y)=>x.updated-y.updated||x.id.localeCompare(y.id))}:result;
   }
   function restore(data){
     const local=snapshot();
@@ -135,7 +166,8 @@ const Progress = (() => {
     const old=new Map(local.rounds.map(r=>[r.id,r]));
     for(const r of merged.rounds) if(old.get(r.id)!==r) write(r.id,r);
     if(JSON.stringify(merged.views)!==JSON.stringify(local.views)) write('zz.views',merged.views);
+    if(merged.journals && JSON.stringify(merged.journals)!==JSON.stringify(local.journals)) write('zz.journals',merged.journals);
     return merged;
   }
-  return {read,write,rounds,start,answer,status,date,history,view,views,snapshot,merge,restore,validate,onChange,get failed(){return failed;}};
+  return {read,write,rounds,start,answer,status,date,history,view,views,snapshot,merge,restore,validate,onChange,journals,saveJournal,get failed(){return failed;}};
 })();

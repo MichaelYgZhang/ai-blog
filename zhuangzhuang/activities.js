@@ -6,7 +6,7 @@ const mathSkills=[
 ];
 function mathMenu(){
   app.innerHTML=header('数学乐园')+challengeLink('math')+`<section class="feature math">${guide('math')}<div><h2>${grades[grade]}</h2>
-    <a class="pill" href="#quiz/math/all">🎯 综合练习</a></div></section>
+    <a class="pill" href="#quiz/math/all">🎯 综合练习</a> <a class="pill" href="#parking">🅿️ 停车场</a></div></section>
     <nav class="topics">${mathSkills[grade].map((s,i)=>`<a href="#quiz/math/${i}"><span class="emoji">${(grade<3?['🍎','🧩','🐣']:['🔢','📐','📏'])[i]}</span>${s}</a>`).join('')}</nav>`;
 }
 function mathQuestion(skill) {
@@ -44,6 +44,12 @@ function mathQuestion(skill) {
     case '小数乘法':prompt=a/10+' × '+b/10;answer=(a*b)/100;break;
     case '长方体体积': {const h=rand(7);prompt='长 '+a+'，宽 '+b+'，高 '+h;ask='求长方体体积';answer=a*b*h;break;}
     case '同分母分数加法':a=rand(7);b=rand(7);prompt=a+'/17 + '+b+'/17';choices=[(a+b)+'/17',(a+b)+'/34',(a+b+1)+'/17'];break;
+    default:{
+      const problem=advancedMath(skill,a,b);
+      if(!problem) throw Error('未知数学练习');
+      [prompt,answer]=problem;
+      choices=[answer,answer+pick([1,2,3]),answer-pick([1,2,3])];
+    }
   }
   if(!choices){
     const unit=skill==='小数乘法' ? 0.01 : skill==='小数加法' ? 0.1 : 1;
@@ -85,14 +91,16 @@ function robotPractice(){
 }
 function maze(level){
   if(![0,1,2].includes(level)) return robotMenu();
-  const size=grade<3?3:grade<6?4:5;
+  const size=grade<3?3:grade<6?4:grade<9?5:grade<12?6:7;
   const target=grade===0?[1,2,4][level]:level===0?size-1:level===1?size*2-1:size*size-1;
   const walls=grade===0?[]:level===2?[1,...(size>3?[size*2+1]:[])]:[];
   if(grade>=2 && level===1) walls.push(size-2);
   if(grade>=4 && level===2) walls.push(size*2);
   if(grade>=5 && level===2) walls.push(size*2+2);
   if(grade>=7 && level===2) walls.push(size*2+4);
-  let pos=0, commands=[], timer, running=false;
+  if(grade>=9 && level===2) walls.push(size*3+3,size*4+1);
+  if(grade>=12 && level===2) walls.push(size*5+4,size*4+5);
+  let pos=0, commands=[], timer, running=false, fault=-1;
   const round=Progress.start('robot','找星星','路线挑战',1,grade);
   app.innerHTML=header('找星星','robot',`<b>${level+1} / 3</b>`)+
     `<section class="panel"><p id="hint">先点箭头排好路线，再点出发。</p>
@@ -102,20 +110,29 @@ function maze(level){
     <a id="finish" class="primary" href="#${level===2?'robot':'maze/'+(level+1)}" hidden>${level===2?'完成 ⭐':'下一关 ▶'}</a></div></section>`;
   function draw(){
     $('grid').innerHTML=Array.from({length:size*size},(_,i)=>`<span>${i===pos?'🤖':i===target?'⭐':walls.includes(i)?'🌳':''}</span>`).join('');
-    $('queue').textContent=commands.join(' ')||'…';
+    $('queue').innerHTML=commands.map((d,i)=>`<button aria-label="删除第${i+1}步" class="command ${fault===i?'fault':''}">${d}</button>`).join('')||'…';
+    [...$('queue').children].forEach((button,i)=>button.onclick=()=>{
+      if(!running){commands.splice(i,1);fault=-1;pos=0;draw();}
+    });
   }
   draw();say($('hint').textContent);
   for(const b of $('moves').children) b.onclick=()=>{
-    if(running||commands.length>=16) return;
-    commands.push(b.textContent);draw();
+    if(running) return;
+    if(commands.length>=16&&fault<0){
+      $('hint').textContent='最多 16 步。点一条指令删掉它，再试试。';
+      return;
+    }
+    if(fault>=0) commands[fault]=b.textContent;
+    else commands.push(b.textContent);
+    fault=-1;pos=0;draw();
   };
   if($('repeat')) $('repeat').onclick=()=>{
-    if(!running&&commands.length&&commands.length<16){commands.push(commands.at(-1));draw();}
+    if(!running&&commands.length&&commands.length<16){fault=-1;pos=0;commands.push(commands.at(-1));draw();}
   };
-  $('undo').onclick=()=>{if(!running){commands.pop();draw();}};
+  $('undo').onclick=()=>{if(!running){commands.pop();fault=-1;pos=0;draw();}};
   $('run').onclick=()=>{
     if(!commands.length||running) return;
-    running=true;
+    running=true;fault=-1;pos=0;draw();
     let step=0;
     timer=setInterval(()=>{
       const d=commands[step++];
@@ -127,13 +144,13 @@ function maze(level){
       clearInterval(timer);
       const ok=pos===target;
       Progress.answer(round,{key:'maze:'+grade+':'+level,label:'找星星 · 第'+(level+1)+'关',expected:'到达星星'},commands.join(''),ok);
-      $('hint').textContent=ok?'找到星星啦！':'从起点再试一次吧！';
+      $('hint').textContent=ok?'找到星星啦！':bad?'第 '+step+' 步走不通。点方向替换红色指令，或点指令删除。':'还没到，继续加指令。再出发时从起点重放。';
       say($('hint').textContent);
       if(ok){
         if($('repeat')) $('repeat').hidden=true;
         $('run').hidden=$('undo').hidden=$('moves').hidden=true;
         $('finish').hidden=false;
-      }else{running=false;pos=0;commands=[];draw();}
+      }else{running=false;fault=bad?step-1:-1;draw();}
     },420);
   };
   cleanup=()=>clearInterval(timer);
@@ -145,9 +162,14 @@ function daily(){
     ['math','数学',mathQuestion(mathSkills[grade][day%3])]];
   const completed=Progress.rounds().filter(r=>r.grade===grade && Progress.date(r.start)===Progress.date(Date.now()) &&
     r.answers.every(a=>a.ok||a.fixed));
-  app.innerHTML=header('今日冒险')+`<div class="topics">${tasks.map(([s,name])=>`<button>${guide(s)}${name} ${completed.some(r=>r.title==='每日'+name)?'⭐':''}</button>`).join('')}
+  const t=nextLab();
+  app.innerHTML=header('今日冒险')+fieldBanner()+`<section class="paper"><h2>围绕今天的发现</h2>
+    <button class="pill" id="dailyEn">🔊 ${t.english}</button>
+    <p>中文 · ${t.next}</p><p>动手记录 · ${labGroups[t.group][3]}</p>
+    <a class="pill" href="#create">🛠️ 跨学科项目</a></section><h2>每日练习</h2><div class="topics">${tasks.map(([s,name])=>`<button>${guide(s)}${name} ${completed.some(r=>r.title==='每日'+name)?'⭐':''}</button>`).join('')}
     <a href="#maze/0">${guide('robot')}找星星 ${completed.some(r=>r.title==='找星星')?'⭐':''}</a></div>`;
-  app.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>runPractice('每日'+tasks[i][1],'今日冒险',[tasks[i][2]],'daily'));
+  $('dailyEn').onclick=()=>say(t.english);
+  app.querySelectorAll('.topics button').forEach((b,i)=>b.onclick=()=>runPractice('每日'+tasks[i][1],'今日冒险',[tasks[i][2]],'daily'));
 }
 
 // Each activity starts with a shared situation, then three short decisions.

@@ -55,17 +55,18 @@ function header(title,back='home',extra=gradePicker()){
 }
 function home(){
   const stars=Progress.rounds().flatMap(r=>r.answers).filter(a=>a.ok).length;
-  const subtitles={en:'ABC',zh:'汉字',math:'123',robot:'→ ↑ →'};
+  const worlds={...subjects,science:'科学',create:'创作'};
   app.innerHTML=`<header class="homebar"><a class="pill" href="#awards">⭐ ${stars}</a>
     <div>${gradePicker()} <a class="pill" href="#report">📊 家长报表</a></div></header>
     <section class="welcome"><span class="rainbow">🌈</span><h1>壮壮成长乐园</h1></section>
-    <nav class="worlds">${Object.keys(subjects).map(s=>`<a href="#${s}" class="world ${s}">
-      ${guide(s)}<strong>${subjects[s]}</strong><small>${subtitles[s]}</small></a>`).join('')}</nav>
+    ${fieldBanner()}
+    <nav class="worlds">${Object.keys(worlds).map(s=>`<a href="#${s}" class="world ${s}">
+      ${guide(s)}<strong>${worlds[s]}</strong></a>`).join('')}</nav>
     <section class="extras"><a href="#construction" class="site">${vehicleArt('excavator')}<strong>工程车乐园</strong><b>›</b></a>
     <a class="car-link" href="#cars">${vehicleArt('car')}<strong>小汽车乐园</strong><b>›</b></a>
     <a class="animal-link" href="#animals"><span>🐱</span><strong>动物乐园</strong><b>›</b></a>
     <a class="spot" href="#sample"><span>🎧</span><strong>词汇抽检</strong><b>›</b></a></section>
-    <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#review">🌱 复习一下</a></div>`;
+    <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#journal">📔 作品屋</a><a class="pill" href="#review">🌱 复习一下</a></div>`;
 }
 function awards(){
   const rounds=Progress.rounds();
@@ -75,16 +76,18 @@ function awards(){
   }).join('')}</div></div>`;
 }
 function levelBar(section){
-  const story=grade>=3?`<a class="pill" href="#reader/${section}">📖 小故事</a>`:'';
+  const links={cars:'motion',construction:'machine',animals:'life'};
+  const story=grade>=3?`<a class="pill" href="#reader/${section}">📖 ${grade>=8?"研读案例":"小故事"}</a>`:`<a class="pill" href="#book/${section}">📖 听绘本</a>`;
   return `<div class="level-bar">${section==='en'&&location.hash==='#en'?'':gradePicker()}
-    <span>${levelGoals[grade]}</span>${story}</div>`;
+    <span>${levelGoals[grade]}</span>${story}${links[section]?`<a class="pill" href="#science/${links[section]}">🔬 动手试试</a>`:""}</div>`;
 }
 function language(subject) {
   const en=subject==='en', level=en?'level'+grade:'zh'+grade;
-  const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level') && !playgrounds[k]):['zh0','zh1','zh2','zh3','zh4','zh5','zh6','zh7'].filter(k=>k!==level);
+  const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level') && !playgrounds[k]):grades.map((_,i)=>'zh'+i).filter(k=>k!==level);
   app.innerHTML=header(subjects[subject]+'乐园')+(en?levelBar('en'):challengeLink('zh'))+`<section class="feature ${subject}">${guide(subject)}
     <div><h2>${topics[level].label}</h2><div class="actions"><a class="pill" href="#cards/${level}">🔊 学一学</a>
     <a class="pill" href="#quiz/${level}">🎯 试一试</a></div></div></section>
+    <div class="actions">${en?'<a class="pill" href="#phonics">🔤 自然拼读</a><a class="pill" href="#lab/make12">🗣️ 英语小剧场</a>':'<a class="pill" href="#lab/make11">📚 看图讲故事</a>'}</div>
     <h2>${en?'主题词库':'其他阶段'}</h2><nav class="topics">${en?Object.keys(playgrounds).map(key=>`<a href="#${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join(''):''}
     ${list.map(k=>`<a href="#cards/${k}">${illustration(topics[k].words[0])}${topics[k].label}</a>`).join('')}</nav>
     ${en?'<div class="actions"><a class="primary" href="#sample">🎧 词汇抽检</a></div>':''}`;
@@ -101,15 +104,29 @@ function route(){
   const pages={
     home,awards,sample:sampleMenu,reader:()=>reader(arg),challenge:()=>challenge(arg),en:()=>language('en'),zh:()=>language('zh'),
     cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode,group),match:()=>matching(arg,mode),review,report,
-    math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily
+    math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily,
+    science:()=>science(arg),lab:()=>labPage(arg,mode),create:studio,book:()=>pictureBook(arg),journal,entry:()=>entry(arg),parking,phonics
   };
   if(Object.hasOwn(playgrounds,page)) cards(page,0,arg);
   else if(Object.hasOwn(pages,page)) pages[page](); else home();
-  if($('grade')) $('grade').onchange=e=>{grade=Number(e.target.value);Progress.write('zz.grade',grade);route();};
   document.title=page && page!=='home' ? app.querySelector('h1').textContent+' · 壮壮成长乐园' : '壮壮成长乐园';
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('pagehide',stopVoice);
+app.addEventListener('change',e=>{
+  if(e.target.id!=='grade') return;
+  grade=Number(e.target.value);
+  Progress.write('zz.grade',grade);
+  const unit=location.hash.match(/^#cards\/(level|zh)\d+/);
+  if(unit&&location.hash!=='#cards/'+unit[1]+grade){
+    location.hash='cards/'+unit[1]+grade;
+    return;
+  }
+  route();
+});
+app.addEventListener('click',e=>{
+  if(e.target.closest('#hearToday')) say(nextLab().title);
+});
 Backup.init();
 route();

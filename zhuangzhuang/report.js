@@ -23,6 +23,7 @@ function report(scope=String(grade)){
     <p>每题按第一次作答统计。重试成功保留原成绩，未答的题不计入正确率。本机文件随浏览器站点数据一起清除，建议连接私库。</p>
     <div class="actions"><a class="primary" href="#sample">🎧 英语抽检</a><a class="pill" href="#review">🌱 到期复习</a></div>
   </section>
+  ${fieldReport(scope)}
   <section id="words" class="paper"><h2>词汇掌握情况</h2>
     <p>最近一次答错记为待复习。最近连续 3 次首次答对，且跨至少 2 天，记为已掌握。其他已测词记为练习中。仅点读不计入掌握。</p>
     <div class="filters">

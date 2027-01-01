@@ -56,6 +56,17 @@ const actions={
 
 const levelNames=['听词认图','听词跟读','听指令','简单句','情景问答','线索推理','语境填空','短文理解'];
 const levelGoals=['听一听，指认图片','看图说出单词','听指令，找到图片','跟读一句完整的话','听问题，用短句回答','根据特征找答案','联系前后句补全表达','读短文，提取信息并推断'];
+levelNames.push('释义匹配','对比辨析','语境推断','纠正误读','条件推理','证据评估','论证边界');
+levelGoals.push('根据英文释义识别概念','比较两组信息','联系现象推断含义','识别并修正错误解释','辨明假设与条件','评价证据和反例','论证取舍与局限');
+const definitions=[
+  ['Use a ruler to find the length.','Look for similarities and differences.','Write down what happened.','Say what may happen before testing.','Watch carefully for a change.','Do the same test again.'],
+  ['Add the values and divide by their number.','Subtract the smallest value from the largest.','The value rises from 4 to 7.','The value falls from 9 to 2.','For every two red cars there are three blue ones.','We select a small group to study a larger one.'],
+  ['This force resists sliding between two surfaces.','This attraction pulls a falling ball toward Earth.','This quantity specifies both speed and direction.','Objects resist changes in their motion.','This can be transferred as work or heat.','Divide the normal force by the area it acts on.'],
+  ['The place where an organism lives.','An animal that hunts another for food.','An animal hunted for food.','Seasonal movement between regions.','A trait that helps survival or reproduction in a particular environment.','The variety of life within an ecosystem.'],
+  ['A proposed explanation that can be tested.','A factor that can take different values.','The comparison group that does not receive the treatment being studied.','One run of an experiment.','Two quantities vary together, possibly due to a third factor.','A change in one factor actually produces a change in another.'],
+  ['A position an author seeks to defend.','Measurements used to support or refute a position.','A premise taken for granted.','One case that disproves a universal statement.','A systematic distortion in how information is gathered.','A conclusion drawn from observations.'],
+  ['A limit such as a fixed budget.','An early working version built for testing.','Improving one goal at the expense of another.','The ability to perform consistently under specified conditions.','The remaining doubt about the true value of an estimate.','Finding the best feasible solution for a defined objective.']
+];
 const places={
   Pencil:'write and draw with it',School:'go there to learn',Backpack:'carry books in it',Chair:'sit on it',
   Clock:'look at it to tell the time',Ruler:'measure a line with it',Scissors:'cut paper with them',
@@ -84,7 +95,10 @@ function lesson(w,g){
   const action=actions[w.id||w.e];
   const index=topics[w.topic].words.indexOf(w);
   let short,question,answer,clue,context;
-  if(action){
+  const definition=definitions[Number(w.topic.slice(5))-8]?.[index];
+  if(definition){
+    short=definition;question='What does this term mean?';answer=definition;clue=definition;context=w.e+'. '+definition;
+  }else if(action){
     short='I see '+article(noun)+'.';
     question='What can '+article(noun)+' do?';
     answer='It can '+action.replace(/\bmy\b/g,'its').replace(/\bme\b/g,'it').replace('I feel','it feels').replace('I grow','it grows')+'.';
@@ -133,7 +147,11 @@ function lesson(w,g){
     const plural=w.topic==='animals'?'animals':'vehicles';
     passage='Our class is making a book about '+plural+'. My page shows '+article(noun)+'. '+answer+' What title would you give this page?';
   }else passage='Here is a clue from Sam. '+context+' Which picture matches the clue?';
-  const line=[w.e,w.e,'Find the picture for “'+w.e+'”.',short,question+' '+answer,context,context+' What clues helped you?',passage][g];
+  const line=[w.e,w.e,'Find the picture for “'+w.e+'”.',short,question+' '+answer,context,context+' What clues helped you?',passage,
+    context+' Explain this in your own words.',context+' Compare it with another example.',
+    context+' Describe a situation where this matters.',context+' What detail might someone misunderstand?',
+    context+' Under what conditions would this example apply?',context+' What evidence could support your interpretation?',
+    context+' Construct an argument using this expression, then state one limitation.'][g];
   return {line,short,question,answer,clue,context};
 }
 
@@ -148,6 +166,18 @@ function englishTask(word,choices,text,g){
   const l=lesson(word,g);
   const option=w=>({label:w.label,html:illustration(w)+(g<5?'<small>'+w.z+'</small>':'')});
   const words=()=>choices.map(w=>({label:w.label,html:w.e}));
+  if(g>=8 || Number(word.topic.slice(5))>=8){
+    if(text) return {prompt:word.e,instruction:'选择对应的英文描述',audio:[word.e],
+      options:choices.map(w=>({label:w.label,html:lesson(w,g).clue}))};
+    const other=lesson(choices[1],g);
+    const cue=[l.clue,'A: '+other.clue+' B: '+l.clue+' Identify B.',
+      'A field note reads: “'+l.clue+'” What does it describe?',
+      'A label was attached to this note by mistake: “'+other.clue+'” The correct note is “'+l.clue+'” Which label fits the correction?',
+      'Include an entry only if it matches the following description: “'+l.clue+'” Which entry qualifies?',
+      'Source A: “'+l.clue+'” Source B: “'+other.clue+'” Which entry is supported by A rather than B?',
+      'An editor rejects this description: “'+other.clue+'” and retains this one: “'+l.clue+'” Which heading is justified by the retained evidence?'][Math.max(0,g-8)];
+    return {prompt:cue,instruction:'根据描述选词或句子',audio:[cue],options:words()};
+  }
   if(text&&g===2) return {prompt:illustration(word),instruction:'看图选词',audio:['选出对应的词'],options:words()};
   if(text){
     return {prompt:illustration(word),audio:['选择描述图片的句子'],instruction:'看图选句',
@@ -216,5 +246,5 @@ function reader(section){
     prompt:story+' '+ask,instruction:grade<=4?'听故事，选答案':'阅读理解',audio:[story,ask],
     options:choices.map(label=>({label,html:label}))
   }));
-  runPractice((playgrounds[section]?.title||'英语')+' · 小故事','语篇理解',questions,section);
+  runPractice((playgrounds[section]?.title||'英语')+(grade<8?' · 小故事':' · 研读'),'语篇理解',questions,section);
 }

@@ -145,6 +145,7 @@ const Backup=(()=>{
   function refreshProgress(){
     if(location.hash==='#report' && !document.querySelector('#connectForm:focus-within')) report(document.getElementById('scope')?.value);
     if(!location.hash || location.hash==='#home') home();
+    if(/^#(journal|science|create|daily)(\/|$)/.test(location.hash)) route();
   }
   function changed(){
     revision++;
@@ -178,7 +179,7 @@ const Backup=(()=>{
           <input id="access" type="password" autocomplete="off" required pattern="github_pat_.+" aria-label="私库细粒度令牌" placeholder="github_pat_…">
           <button class="primary">连接并自动同步</button>
         </form>
-        <p>会合并本机和私库的答题及点读记录。断开只移除此设备的连接，不删除历史。</p>
+        <p>会合并本机和私库的答题、点读、实践笔记、像素画和家长观察。请先更新所有设备的页面。断开只移除此设备的连接，不删除历史。</p>
       </details></section>`;
   }
   function bind(){

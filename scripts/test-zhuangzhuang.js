@@ -15,7 +15,7 @@ function setup(store=new Map(),extras={}){
   };
   const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning,...extras});
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','report']){
+  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','science','studio','explore','field-art','report']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
   run('let grade=1; const pick=a=>a[0],shuffled=a=>a.slice()');
@@ -156,7 +156,7 @@ test('old exports and repeated two-device merges keep corrections and count each
   assert.equal(restored('Progress.rounds().length'),2);
 });
 
-test('eight levels cover every English word and all three playgrounds',()=>{
+test('fifteen levels cover every English word and all three playgrounds',()=>{
   const run=setup();
   assert.ok(run(`vocabulary.filter(w=>w.subject==='en').every(w=>grades.every((_,n)=>{
     grade=n;
@@ -167,11 +167,11 @@ test('eight levels cover every English word and all three playgrounds',()=>{
   }))`));
   assert.ok(run(`Object.keys(playgrounds).every(key=>topics[key].words.every(w=>{
     return actions[w.id||w.e] && lesson(w,1).line===w.e &&
-      new Set([3,4,5,6,7].map(g=>lesson(w,g).line)).size===5
+      new Set(grades.slice(3).map((_,n)=>lesson(w,n+3).line)).size===12
   }))`));
-  assert.ok(run(`[readers.en,readers.animals,readers.cars,readers.construction].every(list=>list.length===5 &&
+  assert.ok(run(`[readers.en,readers.animals,readers.cars,readers.construction].every(list=>list.length===12 &&
     list.every(([story,...questions])=>story.length>5 && questions.length===3))`));
-  assert.ok(run('Object.values(challenges).every(levels=>levels.length===8&&levels.every(row=>row.length===5))'));
+  assert.ok(run('Object.values(challenges).every(levels=>levels.length===15&&levels.every(row=>row.length===5))'));
   assert.equal(run('lesson(topics.numbers.words.find(w=>w.e==="Hundred"),3).short'),'I see one hundred ducks.');
   assert.equal(run('lesson(topics.numbers.words.find(w=>w.e==="Third"),3).short'),'I came third in the race.');
 });
@@ -229,6 +229,10 @@ test('private backup saves JSON, retries a conflict, restores offline work and r
   assert.equal(writes,2);
   online=false;
   run(`Progress.view(constructionVehicles[0]);
+    grade=14;
+    const logEntry=newJournal('study1');
+    logEntry.data='1.9 2 2.1';
+    Progress.saveJournal(logEntry);
     const round=Progress.start('en','工程车','简单句',3,3);
     const q=wordQuestion(constructionVehicles[0]);
     Progress.answer(round,q,'wrong',false);
@@ -245,6 +249,9 @@ test('private backup saves JSON, retries a conflict, restores offline work and r
   await fireTimer();
   assert.equal(cloud.views['vehicles:Excavator'].count,2);
   assert.equal(cloud.rounds[0].answers[0].fixed,true);
+  assert.equal(cloud.version,2);
+  assert.equal(cloud.journals[0].grade,14);
+  assert.equal(cloud.journals[0].data,'1.9 2 2.1');
   assert.equal(JSON.parse(file).rounds[0].answers[0].tries,2);
   privateRepo=false;
   run('Progress.view(constructionVehicles[0])');
@@ -257,4 +264,82 @@ test('private backup saves JSON, retries a conflict, restores offline work and r
   await restored('Backup.init()');
   assert.equal(restored('Progress.rounds()[0].answers[0].tries'),2);
   assert.equal(restored('Progress.views()["vehicles:Excavator"].count'),3);
+  assert.equal(restored('Progress.journals()[0].data'),'1.9 2 2.1');
+});
+
+test('all fifteen grades can build a daily set, exercises and valid report history',()=>{
+  const run=setup();
+  run(`const sessions=[];
+    runPractice=(title,mode,qs,back)=>{
+      if(!qs.length||!back) throw Error('empty '+title);
+      const r=Progress.start(qs[0].subject,title,mode,qs.length,grade);
+      for(const q of qs){
+        const labels=q.options.map(o=>o.label);
+        if(q.expected!==labels[0]||new Set(labels).size!==labels.length||!q.audio.length) throw Error(q.label);
+        Progress.answer(r,q,q.expected,true);
+      }
+      sessions.push(r);
+    }`);
+  for(let i=0;i<15;i++){
+    run(`grade=${i};
+      for(const key of ['level'+grade,'zh'+grade,'animals','cars','construction']) quiz(key);
+      for(const s of ['zh','robot','math']) challenge(s);
+      mathPractice('all');
+      if(grade>=3) for(const section of Object.keys(readers)) reader(section);
+    `);
+    assert.equal(run('Progress.validate(Progress.snapshot()).rounds.length'),run('sessions.length'));
+    assert.equal(run('new Set(mathSkills[grade]).size'),3);
+  }
+  assert.equal(run('Progress.rounds().at(-1).grade'),14);
+  assert.throws(()=>run('const invalid=Progress.snapshot();invalid.rounds[0].grade=15;Progress.restore(invalid)'));
+  assert.equal(run('grade=1;atLevel(topics.level14.words[0])'),false);
+  assert.equal(run('grade=12;atLevel(topics.level11.words[0])'),true);
+});
+
+test('48 activities, 6 projects and 56 grade-specific investigations are complete and reachable',()=>{
+  const run=setup();
+  assert.equal(run('labList.length'),48);
+  assert.equal(run('projects.length'),6);
+  assert.ok(run(`labList.every(t=>t.steps.length===3&&t.options.length===2&&t.materials&&t.why&&t.next&&t.english&&labGroups[t.group][2])`));
+  assert.ok(run(`projects.every(([,name,a,b],i)=>labs[a]&&labs[b]&&labs['make'+(i+1)].name===name)`));
+  assert.ok(run('Object.keys(studies).every(k=>labList.filter(t=>t.group===k).length===6)'));
+  assert.equal(run('research().length'),0);
+  assert.equal(run('nextLab().id'),'motion1');
+  assert.equal(run(`new Set(grades.slice(8).flatMap((_,i)=>{
+    grade=i+8;
+    return research().filter(t=>t.context&&t.why&&t.steps.length===3).map(t=>t.title);
+  })).size`),56);
+  assert.equal(run('nextLab().id'),'study1');
+  assert.equal(run('analysisOf("1.9 2 2.1\\n0 3 9 12\\nnotes")'),'第 1 组 · 平均 2 · 中位数 2 · 极差 0.2 ｜ 第 2 组 · 平均 6 · 中位数 6 · 极差 12');
+  assert.ok(!run('fieldBanner().includes("undefined")'));
+});
+
+test('unscored observations survive reload, merge, export, invalid import and grade changes',()=>{
+  const store=new Map(),run=setup(store);
+  const old=run('JSON.stringify(Progress.snapshot())');
+  const draft=run(`const j=newJournal('motion1');
+    j.step=1;j.guess='🧶 地毯';Progress.saveJournal(j);
+    JSON.stringify(Progress.snapshot())`);
+  assert.equal(setup(store)('draftFor("motion1").step'),1);
+  const final=run(`j.step=3;j.done=Date.now();j.result='🟫 地板';j.source='child';j.skills[1]=2;
+    j.tracks=[6,2];j.pixels='1'.repeat(64);j.notes='& <test>';Progress.saveJournal(j);
+    JSON.stringify(Progress.snapshot())`);
+  const other=setup();
+  other(`grade=14;Progress.saveJournal(newJournal('study2'));
+    Progress.restore(${final});Progress.restore(${old});Progress.restore(${draft});Progress.restore(${final});`);
+  assert.equal(other('Progress.journals().length'),2);
+  assert.equal(other('nextLab().id'),'study2');
+  assert.equal(other('grade=1;inGrade()[0].result'),'🟫 地板');
+  assert.equal(other('inGrade()[0].notes'),'& <test>');
+  assert.equal(other('inGrade()[0].tracks[1]'),2);
+  assert.equal(other('draftFor("motion1")'),undefined);
+  assert.equal(other('Progress.rounds().length'),0);
+  assert.match(other('fieldReport("1")'),/独立完成/);
+  assert.doesNotMatch(other('fieldReport("14")'),/独立完成/);
+  for(const change of [{grade:15},{tracks:[1,55]},{skills:[4]},{pixels:'<img>'},{id:'" bad'}]){
+    const broken=JSON.parse(final);
+    Object.assign(broken.journals[0],change);
+    assert.throws(()=>other('Progress.restore('+JSON.stringify(broken)+')'));
+  }
+  assert.equal(other('Progress.journals().length'),2);
 });

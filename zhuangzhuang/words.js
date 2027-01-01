@@ -262,8 +262,9 @@ const CATEGORIES = {
   }
 };
 
-// Eight graded listening sets, plus the original topic library.
-const grades = ['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级'];
+// Append only. These indices are stored in learning histories.
+const grades = ['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级',
+  '六年级','初一','初二','初三','高一','高二','高三'];
 const listening = [
   ['身边的东西','Milk 牛奶 🥛|Water 水 💧|Bread 面包 🍞|Egg 鸡蛋 🥚|Rice 米饭 🍚|Ball 球 ⚽|Book 书 📖|Shoes 鞋子 👟|Hat 帽子 🧢|Bed 床 🛏️'],
   ['动起来','Run 跑步 🏃|Swim 游泳 🏊|Dance 跳舞 💃|Sleep 睡觉 😴|Eat 吃 🍽️|Sing 唱歌 🎤|Clap 拍手 👏|Read 阅读 📖|Wash your hands 洗手 🧼|Ride a bike 骑车 🚴'],
@@ -281,6 +282,15 @@ function parseSet(text) {
     return {e:bits.join(' '),z,i};
   });
 }
+listening.push(
+  ['实验室英语','Measure 测量 📏|Compare 比较 ⚖️|Record 记录 📝|Predict 预测 💭|Observe 观察 🔎|Repeat 重复 🔁'],
+  ['数据与图表','Average 平均值 📊|Range 极差 ↔️|Increase 增加 📈|Decrease 减少 📉|Ratio 比率 🥧|Sample 样本 🧺'],
+  ['力与能量','Friction 摩擦力 🛞|Gravity 重力 🍎|Velocity 速度 🏎️|Inertia 惯性 🛹|Energy 能量 🔋|Pressure 压强 📌'],
+  ['生态系统','Habitat 栖息地 🌳|Predator 捕食者 🦅|Prey 猎物 🐇|Migration 迁徙 🪿|Adaptation 适应 🌵|Diversity 多样性 🦋'],
+  ['研究设计','Hypothesis 假设 💡|Variable 变量 🎚️|Control group 对照组 🧑‍🤝‍🧑|Trial 试验 🧪|Correlation 相关性 📊|Causation 因果关系 🔗'],
+  ['论证与质疑','Claim 论点 📣|Evidence 证据 🔎|Assumption 假定 💭|Counterexample 反例 🚫|Bias 偏差 ⚖️|Inference 推论 🧠'],
+  ['工程与决策','Constraint 约束 ⛔|Prototype 原型 🛠️|Trade-off 权衡 ⚖️|Reliability 可靠性 🛡️|Uncertainty 不确定性 🎲|Optimization 优化 📈']
+);
 listening.forEach(([label,text],n)=>CATEGORIES['level'+n]={label,words:parseSet(text)});
 const chineseSets = [
   ['身体和家人','人 人 👤|口 嘴巴 👄|手 手 ✋|足 脚 🦶|耳 耳朵 👂|目 眼睛 👁️|爸 爸爸 👨|妈 妈妈 👩|牙 牙齿 🦷|心 爱心 ❤️'],
@@ -292,6 +302,15 @@ const chineseSets = [
   ['成语中的动物','守株待兔 树桩旁等兔子 🐇|画蛇添足 多此一举 🐍|对牛弹琴 说话不看对象 🐮|井底之蛙 见识有限 🐸|一马当先 走在最前面 🐴|亡羊补牢 出错后及时补救 🐑'],
   ['古诗接句','举头望明月 低头思故乡 🌕|欲穷千里目 更上一层楼 🏯|春眠不觉晓 处处闻啼鸟 🐦|孤舟蓑笠翁 独钓寒江雪 🎣|野火烧不尽 春风吹又生 🌱|两岸猿声啼不住 轻舟已过万重山 ⛵']
 ];
+chineseSets.push(
+  ['说明方法','列数字 精确呈现数量 🔢|举例子 用具体事例解释 📚|打比方 借相似事物说明 🌉|作比较 对照两者特点 ⚖️|分类别 按标准分组 🗂️|下定义 揭示本质特征 📖'],
+  ['叙事视角','第一人称 以我自述 🙋|第二人称 直接称呼你 👉|第三人称 讲述他人经历 👥|插叙 中途穿插往事 🎞️|倒叙 从结局或后事写起 ⏪|顺叙 按时间先后展开 ⏩'],
+  ['古文实词','走 奔跑 🏃|顾 回头看 👀|汤 热水 ♨️|兵 兵器 ⚔️|闻 听见 👂|书 书信 ✉️'],
+  ['议论与推理','论点 作者的主张 📢|论据 支撑主张的材料 📜|论证 说明理由如何支撑观点 🧩|反驳 指出对方观点的不足 🔍|归纳 从个例概括规律 📊|演绎 从一般推到个别 🔻'],
+  ['诗歌鉴赏','借景抒情 寄情于景 🌙|托物言志 借物表达志向 🎋|用典 引用古事古语 📖|对偶 字数相等结构相称 ⚖️|以动衬静 用动态突出宁静 🍃|虚实结合 想象和实景交织 💭'],
+  ['逻辑辨析','以偏概全 由少数推出全体 🧺|偷换概念 中途改变词义 🔀|循环论证 用结论本身作理由 🔁|非黑即白 忽略其他可能 ⚫|诉诸人身 攻击发言者而非观点 👤|因果倒置 颠倒原因与结果 ↩️'],
+  ['研究与写作','引述 标明出处引用原话 📜|转述 用自己的话复述来源 🗣️|综述 综合梳理已有研究 🗂️|限定 标明结论适用范围 📐|让步 承认对方部分合理 🤝|反证 从相反假设推出矛盾 🔄']
+);
 const topics={...CATEGORIES};
 chineseSets.forEach(([label,text],n)=>topics['zh'+n]={label,words:parseSet(text)});
 for (const [topic,group] of Object.entries(topics)) {

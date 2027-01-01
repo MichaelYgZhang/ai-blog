@@ -33,6 +33,8 @@ function guide(name) {
     <rect x="57" y="59" width="136" height="79" rx="36" fill="#293965"/>
     ${face.replaceAll('#253558','#72f5ee')}`
   };
+  if(name==='science') figures.science=owl();
+  if(name==='create') figures.create=palette();
   return `<svg viewBox="0 0 250 178" aria-hidden="true">
     <path fill="#fff" opacity=".85" d="M30 20l4 12 12 4-12 4-4 12-4-12-12-4 12-4zm191 17 3 8 9 3-9 3-3 9-3-9-9-3 9-3z"/>
     ${figures[name]}</svg>`;

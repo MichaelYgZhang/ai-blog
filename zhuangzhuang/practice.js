@@ -31,7 +31,7 @@ function cards(topic,start=0,filter){
     <div class="garage">${words.map(w=>`<button>${illustration(w)}${site?w.z:w.e}</button>`).join('')}</div>
     <div class="actions">${site?'<button class="pill" id="enOnly">🔊 只听英文</button>':''}
     <a class="primary" href="${listenLink}">🎧 ${lang==='en'&&grade>=3?levelNames[grade]:'听音选图'}</a>
-    <a class="pill" href="#quiz/${topic}/text${suffix}">🎯 ${lang==='en'&&grade>=3?'看图选句':'看图选词'}</a></div>`;
+    <a class="pill" href="#quiz/${topic}/text${suffix}">🎯 ${lang==='en'&&grade>=8?'读词选描述':lang==='en'&&grade>=3?'看图选句':'看图选词'}</a></div>`;
   const tiles=[...app.querySelectorAll('.garage button')];
   function listen(){
     const w=words[index];
@@ -99,12 +99,17 @@ function wordQuestion(word, text=false, source=topics[word.topic].words){
     audio:text?['选出对应的词']:[spoken],
     options:choices.map(w=>({label:w.label,html:text||advanced?w.e:illustration(w)+`<small>${w.z}</small>`}))};
 }
+function atLevel(word){
+  const ranked=word.topic.match(/^(?:level|zh)(\d+)$/);
+  return !ranked||Number(ranked[1])<=grade;
+}
 function reviewWords() {
   const rows=Progress.history(Progress.rounds().filter(r=>r.grade===grade)), views=allViews();
   const old=Progress.read('babyReviewLog_v1',{});
   return vocabulary.filter(w=>{
     const records=rows.get(w.key)||[], last=records.at(-1);
     if(!last) {
+      if(!atLevel(w)) return false;
       const seen=views[w.key];
       const first=seen?.first||seen?.at;
       return seen && Date.now()-(old[w.e]?.lastReview||first)>=86400000;
@@ -130,7 +135,7 @@ function review(){
 }
 function seenEnglish(){
   const views=allViews(),history=Progress.history(Progress.rounds());
-  return vocabulary.filter(w=>w.subject==='en' && (views[w.key]||history.has(w.key)));
+  return vocabulary.filter(w=>w.subject==='en' && atLevel(w) && (views[w.key]||history.has(w.key)));
 }
 function sampleMenu(){
   const seen=seenEnglish();
@@ -140,7 +145,7 @@ function sampleMenu(){
     ${seen.length?`<a href="#quiz/seen"><span class="emoji">🌱</span>已学词 · ${seen.length}</a>`:'<a href="#en"><span class="emoji">🌱</span>先去点读</a>'}
     <a href="#quiz/level${grade}"><span class="emoji">🎒</span>本阶段 · ${topics['level'+grade].label}</a>
     ${Object.keys(playgrounds).map(key=>`<a href="#quiz/${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join('')}
-    <a href="#quiz/sample"><span class="emoji">🌍</span>全部英语 · ${vocabulary.filter(w=>w.subject==='en').length}</a>
+    <a href="#quiz/sample"><span class="emoji">🌍</span>综合词库 · ${vocabulary.filter(w=>w.subject==='en'&&atLevel(w)).length}</a>
     </div><div class="actions"><a href="#review" class="pill">到期复习</a><a class="pill" href="#report">📊 家长报表</a></div></section>`;
 }
 function quiz(topic,mode,filter){
@@ -150,15 +155,15 @@ function quiz(topic,mode,filter){
   const mixed=sample||seen||due;
   if(!mixed && !Object.hasOwn(topics,topic)) return home();
   const scope=mixed?null:collection(topic,filter);
-  const words=sample?vocabulary.filter(w=>w.subject==='en'):seen?seenEnglish():
+  const words=sample?vocabulary.filter(w=>w.subject==='en'&&atLevel(w)):seen?seenEnglish():
     due?reviewWords().filter(w=>w.subject===topic.slice(7)):scope.words;
   if(!words.length) return due?review():sampleMenu();
-  const title=sample?'全部英语':seen?'已学词':due?'到期复习':scope.label;
+  const title=sample?'综合词库':seen?'已学词':due?'到期复习':scope.label;
   const back=sample||seen?'sample':due?'review':collectionBack(topic,scope.group);
   const selected=(due?words:shuffled(words)).slice(0,grade<3?3:5);
   const questions=selected.map(w=>wordQuestion(w,mode==='text',mixed?undefined:words));
   const graded=questions[0].subject==='en'&&grade>=3;
-  runPractice(title,mode==='text'?(graded?'看图选句':'看图选词'):(graded?levelNames[grade]:'听音选图'),questions,back);
+  runPractice(title,mode==='text'?(graded?(grade>=8?'读词选描述':'看图选句'):'看图选词'):(graded?levelNames[grade]:'听音选图'),questions,back);
 }
 function runPractice(title,mode,questions,back){
   const round=Progress.start(questions[0].subject,title,mode,questions.length,grade);
