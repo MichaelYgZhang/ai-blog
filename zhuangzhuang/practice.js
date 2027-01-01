@@ -13,7 +13,7 @@ function cards(topic,start=0,filter){
     return `<a href="#${topic}${key?'/'+key:''}" ${key===group?'aria-current="true"':''}>${name}</a>`;
   }).join(''):'';
   let index=0;
-  app.innerHTML=header(site?.title||label,site?'home':lang,`<a class="pill" href="${listenLink}">🎧 ${site?.quiz||'抽检'}</a>`)+
+  app.innerHTML=header(site?.title||label,site?'subjects':lang,`<a class="pill" href="${listenLink}">🎧 ${site?.quiz||'抽检'}</a>`)+
     `${lang==='en'?levelBar(site?topic:'en'):''}
     <section class="stage ${site?.scene||''}">
       <button class="arrow" id="prev" aria-label="上一个">‹</button>
@@ -124,13 +124,13 @@ function reviewWords() {
 }
 function review(){
   const due=reviewWords();
-  const groups=['en','zh'].map(s=>{
+  const groups=['zh','en'].map(s=>{
     const words=due.filter(w=>w.subject===s);
     return words.length?`<section class="panel"><h2>${subjects[s]} · ${words.length} 项</h2>
     <p>${words.slice(0,5).map(w=>w.e).join('、')}${words.length>5?'…':''}</p>
     <a class="primary" href="#quiz/review-${s}">▶ 开始复习</a></section>`:'';
   });
-  app.innerHTML=header('复习一下','home','<a class="pill" href="#report">📊 报表</a>')+
+  app.innerHTML=header('复习一下','subjects','<a class="pill" href="#report">📊 报表</a>')+
     (due.length?groups.join(''):'<div class="panel">🌱 今天没有到期的词。<div class="actions"><a class="primary" href="#sample">试试词汇抽检</a></div></div>');
 }
 function seenEnglish(){
@@ -215,7 +215,7 @@ function result(round,back){
   app.innerHTML=header('完成啦！',back,'<a class="pill" href="#report">📊 报表</a>')+
     `<section class="panel"><div class="big">🏆</div><h2>第一次答对 ${round.total-missed.length} / ${round.total}</h2>
     <p>${missed.length?'再练一练：'+missed.map(a=>escapeText(a.label)).join('、'):'每一题都答对了！'}</p>
-    <div class="actions"><button class="primary" id="again">再玩一次</button><a class="pill" href="#home">🏠 首页</a></div></section>`;
+    <div class="actions"><button class="primary" id="again">再玩一次</button><a class="pill" href="#subjects">换学科</a></div></section>`;
   $('again').onclick=route;
 }
 function collectionBack(topic,group){

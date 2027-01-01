@@ -43,3 +43,31 @@ function illustration(word) {
   if(word.id) return vehicleArt(word.id);
   return `<span class="emoji" aria-hidden="true">${word.i}</span>`;
 }
+
+// The three silhouettes match the spoken clues on the grade screen.
+function gradePlant(i){
+  const leaves=`<path fill="#49c579" d="M100 87Q97 52 60 56Q60 89 100 87Z"/>
+    <path fill="#71d969" d="M100 80Q107 45 139 48Q138 83 100 80Z"/>`;
+  const tops=[
+    `<path fill="#52c67c" d="M100 72Q102 27 46 32Q49 76 100 72Z"/>
+     <path fill="#8bdf61" d="M100 60Q101 13 152 16Q151 62 100 60Z"/>
+     <path fill="none" stroke="#28996b" d="M75 55l25 17 26-37"/>`,
+    `${leaves}<path fill="#fa8197" stroke="#cf4763" d="M73 20Q82 21 88 29L100 12L113 29Q119 21 127 20L127 36Q127 61 100 61Q73 61 73 36Z"/>
+     <path fill="none" stroke="white" d="M82 35q0 11 8 14"/>`,
+    `${leaves}<g fill="#ffcf38" stroke="#f39a22" stroke-width="2">
+      ${Array.from({length:10},(_,n)=>`<ellipse cx="100" cy="17" rx="9" ry="13" transform="rotate(${36*n} 100 36)"/>`).join('')}
+      <circle fill="#ff9855" cx="100" cy="36" r="18"/></g>
+     <path fill="none" stroke="#ffe69b" stroke-width="5" stroke-dasharray="0 9" d="M91 32h18M95 40h12"/>`
+  ];
+  return `<svg viewBox="0 0 200 157" aria-hidden="true">
+    <ellipse cx="100" cy="146" rx="62" ry="8" fill="#30516b" opacity=".14"/>
+    <g stroke="#218861" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path stroke-width="7" d="M100 105V${i===0?58:50}"/>${tops[i]}</g>
+    <g stroke="#ac5034" stroke-width="4"><path fill="#ff995e" d="M50 99L58 133Q61 146 76 146H124Q139 146 142 133L150 99Z"/>
+      <rect fill="#ffc182" x="44" y="88" width="112" height="17" rx="8"/></g>
+    <g fill="#233452"><ellipse cx="80" cy="120" rx="4" ry="6"/><ellipse cx="120" cy="120" rx="4" ry="6"/></g>
+    <path fill="none" stroke="#233452" stroke-width="4" stroke-linecap="round" d="M92 125q8 10 16 0"/>
+    <g fill="#ff6654"><ellipse cx="72" cy="129" rx="7" ry="4"/><ellipse cx="128" cy="129" rx="7" ry="4"/></g>
+    <path fill="#fff" d="M26 60l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm140-37 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+  </svg>`;
+}

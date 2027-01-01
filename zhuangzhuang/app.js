@@ -1,5 +1,6 @@
 const app=document.querySelector('#app');
-const subjects={en:'英语',zh:'中文',math:'数学',robot:'机器人'};
+const subjects={zh:'中文',en:'英语',math:'数学',robot:'机器人'};
+const worlds={...subjects,science:'科学',create:'创作'};
 const $=id=>document.getElementById(id);
 const escapeText=value=>String(value).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pick=list=>list[Math.floor(Math.random()*list.length)];
@@ -11,8 +12,17 @@ function shuffled(list) {
   }
   return copy;
 }
-let grade=Progress.read('zz.grade',1);
-if(!Number.isInteger(grade)||!grades[grade]) grade=1;
+const validGrade=value=>Number.isInteger(value)&&value>=0&&value<grades.length;
+const previousGrade=Progress.read('zz.grade',null);
+let pickedGrade=validGrade(previousGrade);
+let grade=pickedGrade?previousGrade:1;
+let announceGrade=false;
+function selectGradeIndex(index){
+  if(!validGrade(index)) return;
+  grade=index;
+  pickedGrade=true;
+  Progress.write('zz.grade',grade);
+}
 let speechId=0, noticeTimer;
 function stopVoice() {
   speechId++;
@@ -50,27 +60,55 @@ function say(...lines) {
 function gradePicker(){
   return `<select id="grade" aria-label="学习阶段">${grades.map((g,i)=>`<option value="${i}" ${grade===i?'selected':''}>${g}</option>`).join('')}</select>`;
 }
-function header(title,back='home',extra=gradePicker()){
-  return `<header><a class="pill" href="#${back}" aria-label="返回${back==='home'?'首页':''}">‹ <span>${back==='home'?'首页':'返回'}</span></a><h1>${title}</h1>${extra}</header>`;
+function header(title,back='subjects',extra=gradePicker()){
+  const label=back==='subjects'?'学科':back==='home'?'首页':'返回';
+  return `<header><a class="pill" href="#${back}" aria-label="${label==='返回'?label:'返回'+label}">‹ <span>${label}</span></a><h1>${title}</h1>${extra}</header>`;
 }
 function home(){
+  const button=i=>{
+    const selected=pickedGrade&&grade===i;
+    const name=grades[i];
+    return `<button class="grade-tile" data-grade="${i}" aria-label="${name}" ${selected?'aria-describedby="lastGrade"':''}>
+      ${i<3?gradePlant(i):''}<strong>${name.replace('幼儿园','')}</strong>
+      ${selected?'<small id="lastGrade">上次</small>':''}</button>`;
+  };
+  const bands=[['小学',3,9],['初中',9,12],['高中',12,15]];
+  app.innerHTML=`<header class="homebar"><h1 class="park-title">🌈 壮壮成长乐园</h1><a class="pill" href="#report/home">📊 家长报表</a></header>
+    <section class="grade-garden">
+      <div class="menu-question"><h2>你上哪个年级？</h2><button class="listen-field" id="hearGrades" aria-label="听年级提示">🔊</button></div>
+      <h3>幼儿园</h3>
+      <div class="preschool" role="group" aria-label="幼儿园">${[0,1,2].map(button).join('')}</div>
+      <div class="school-years">${bands.map(([label,from,to])=>`<section aria-label="${label}"><h3>${label}</h3>
+        <div>${grades.slice(from,to).map((_,i)=>button(from+i)).join('')}</div></section>`).join('')}</div>
+    </section>`;
+  $('hearGrades').onclick=()=>say('你上哪个年级？小班点小芽，中班点粉色小花，大班点向日葵。',...(pickedGrade?['上次选的是'+grades[grade]]:[]));
+  app.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{
+    selectGradeIndex(Number(b.dataset.grade));
+    announceGrade=grade<3;
+    location.hash='#subjects';
+  });
+}
+function subjectMenu(){
   const stars=Progress.rounds().flatMap(r=>r.answers).filter(a=>a.ok).length;
-  const worlds={...subjects,science:'科学',create:'创作'};
-  app.innerHTML=`<header class="homebar"><a class="pill" href="#awards">⭐ ${stars}</a>
-    <div>${gradePicker()} <a class="pill" href="#report">📊 家长报表</a></div></header>
-    <section class="welcome"><span class="rainbow">🌈</span><h1>壮壮成长乐园</h1></section>
-    ${fieldBanner()}
-    <nav class="worlds">${Object.keys(worlds).map(s=>`<a href="#${s}" class="world ${s}">
+  app.innerHTML=`<header class="homebar"><a class="pill" href="#home">‹ 换年级</a>
+    <h1 class="park-title">${grades[grade]}</h1><a class="pill" href="#report">📊 家长报表</a></header>
+    <div class="menu-question"><h2>今天想学什么？</h2><button class="listen-field" id="hearSubjects" aria-label="听学科提示">🔊</button></div>
+    <nav class="worlds" aria-label="选择学科">${Object.keys(worlds).map(s=>`<a href="#${s}" class="world ${s}">
       ${guide(s)}<strong>${worlds[s]}</strong></a>`).join('')}</nav>
     <section class="extras"><a href="#construction" class="site">${vehicleArt('excavator')}<strong>工程车乐园</strong><b>›</b></a>
     <a class="car-link" href="#cars">${vehicleArt('car')}<strong>小汽车乐园</strong><b>›</b></a>
     <a class="animal-link" href="#animals"><span>🐱</span><strong>动物乐园</strong><b>›</b></a>
     <a class="spot" href="#sample"><span>🎧</span><strong>词汇抽检</strong><b>›</b></a></section>
-    <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#journal">📔 作品屋</a><a class="pill" href="#review">🌱 复习一下</a></div>`;
+    <div class="actions"><a class="pill" href="#daily">☀️ 今日冒险</a><a class="pill" href="#journal">📔 作品屋</a><a class="pill" href="#review">🌱 复习一下</a><a class="pill" href="#awards" aria-label="我的贴纸，${stars} 颗星">⭐ ${stars}</a></div>`;
+  $('hearSubjects').onclick=()=>say(grades[grade]+'，今天想学什么？','熊猫学中文，狮子学英语，小象学数学。','还可以选机器人、猫头鹰的科学，或者调色盘的创作。');
+  if(announceGrade){
+    announceGrade=false;
+    $('hearSubjects').onclick();
+  }
 }
 function awards(){
   const rounds=Progress.rounds();
-  app.innerHTML=header('我的贴纸','home','<span></span>')+`<div class="panel"><p>每次第一遍就答对，收集一颗星。集齐 3 颗星，点亮一张贴纸！</p><div class="stickers">${Object.keys(subjects).map(s=>{
+  app.innerHTML=header('我的贴纸','subjects','<span></span>')+`<div class="panel"><p>每次第一遍就答对，收集一颗星。集齐 3 颗星，点亮一张贴纸！</p><div class="stickers">${Object.keys(subjects).map(s=>{
     const score=rounds.filter(r=>r.subject===s).flatMap(r=>r.answers).filter(a=>a.ok).length;
     return `<a href="#${s}"><div style="opacity:${score>=3?1:.28}">${guide(s)}</div>${subjects[s]} ⭐ ${score}</a>`;
   }).join('')}</div></div>`;
@@ -83,14 +121,16 @@ function levelBar(section){
 }
 function language(subject) {
   const en=subject==='en', level=en?'level'+grade:'zh'+grade;
-  const list=en?Object.keys(CATEGORIES).filter(k=>!k.startsWith('level') && !playgrounds[k]):grades.map((_,i)=>'zh'+i).filter(k=>k!==level);
+  const list=Object.keys(CATEGORIES).filter(k=>!k.startsWith('level') && !playgrounds[k]);
+  const library=en?`<h2>主题词库</h2><nav class="topics">
+    ${Object.keys(playgrounds).map(key=>`<a href="#${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join('')}
+    ${list.map(k=>`<a href="#cards/${k}">${illustration(topics[k].words[0])}${topics[k].label}</a>`).join('')}</nav>
+    <div class="actions"><a class="primary" href="#sample">🎧 词汇抽检</a></div>`:'';
   app.innerHTML=header(subjects[subject]+'乐园')+(en?levelBar('en'):challengeLink('zh'))+`<section class="feature ${subject}">${guide(subject)}
     <div><h2>${topics[level].label}</h2><div class="actions"><a class="pill" href="#cards/${level}">🔊 学一学</a>
     <a class="pill" href="#quiz/${level}">🎯 试一试</a></div></div></section>
     <div class="actions">${en?'<a class="pill" href="#phonics">🔤 自然拼读</a><a class="pill" href="#lab/make12">🗣️ 英语小剧场</a>':'<a class="pill" href="#lab/make11">📚 看图讲故事</a>'}</div>
-    <h2>${en?'主题词库':'其他阶段'}</h2><nav class="topics">${en?Object.keys(playgrounds).map(key=>`<a href="#${key}">${illustration(topics[key].words[0])}${topics[key].label}</a>`).join(''):''}
-    ${list.map(k=>`<a href="#cards/${k}">${illustration(topics[k].words[0])}${topics[k].label}</a>`).join('')}</nav>
-    ${en?'<div class="actions"><a class="primary" href="#sample">🎧 词汇抽检</a></div>':''}`;
+    ${library}`;
 }
 let cleanup;
 function route(){
@@ -100,9 +140,13 @@ function route(){
   cleanup=null;
   stopVoice();
   const [page,arg,mode,group]=location.hash.slice(1).split('/');
+  if(page==='subjects'&&!pickedGrade){
+    location.replace('#home');
+    return;
+  }
   document.body.dataset.page=page||'home';
   const pages={
-    home,awards,sample:sampleMenu,reader:()=>reader(arg),challenge:()=>challenge(arg),en:()=>language('en'),zh:()=>language('zh'),
+    home,subjects:subjectMenu,awards,sample:sampleMenu,reader:()=>reader(arg),challenge:()=>challenge(arg),en:()=>language('en'),zh:()=>language('zh'),
     cards:()=>cards(arg,mode),quiz:()=>quiz(arg,mode,group),match:()=>matching(arg,mode),review,report,
     math:mathMenu,robot:robotMenu,maze:()=>maze(Number(arg)||0),daily,
     science:()=>science(arg),lab:()=>labPage(arg,mode),create:studio,book:()=>pictureBook(arg),journal,entry:()=>entry(arg),parking,phonics
@@ -116,8 +160,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('pagehide',stopVoice);
 app.addEventListener('change',e=>{
   if(e.target.id!=='grade') return;
-  grade=Number(e.target.value);
-  Progress.write('zz.grade',grade);
+  selectGradeIndex(Number(e.target.value));
   const unit=location.hash.match(/^#cards\/(level|zh)\d+/);
   if(unit&&location.hash!=='#cards/'+unit[1]+grade){
     location.hash='cards/'+unit[1]+grade;

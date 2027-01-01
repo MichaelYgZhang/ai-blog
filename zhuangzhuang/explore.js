@@ -237,7 +237,7 @@ function entry(id){
   const j=notebookItems(Progress.journals()).find(v=>v.id===id);
   if(!j) return journal();
   const t=taskFor(j.task,j.grade), make=t.group==='make';
-  app.innerHTML=header('探索手记','journal','<a class="pill" href="#home">首页</a>')+`<section class="panel record">
+  app.innerHTML=header('探索手记','journal','<a class="pill" href="#subjects">学科</a>')+`<section class="panel record">
     <h2>${t.icon} ${t.title}</h2><p>${grades[j.grade]} · ${timestamp(j.done||j.updated)} · ${j.done?'已完成':'进行中'}</p>
     <div class="field-note">${t.problems?'分析方法':make?'我的想法':'我猜'} · ${escapeText(j.guess)||'还没选'}
     ${j.result?'<p>观察 · '+escapeText(j.result)+'</p>':''}</div>${j.tracks?tracks(j):''}
@@ -247,7 +247,7 @@ function entry(id){
       <a class="pill" href="#${make?'create':'science/'+t.group}">更多活动</a>
       <a class="pill" href="#create">🛠️ 跨学科项目</a></div></section>`;
   $('returnTask').onclick=()=>{
-    grade=j.grade;Progress.write('zz.grade',grade);
+    selectGradeIndex(j.grade);
     location.hash='lab/'+j.task+(j.done?'':'/'+j.id);
   };
   if(j.done) bindParent(j,()=>{Progress.saveJournal(j);$('entryState').textContent='已记录本次观察';});

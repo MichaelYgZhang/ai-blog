@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 
-function setup(store=new Map(),extras={}){
+function setup(store=new Map(),extras={},loadApp=false){
   const warning={hidden:true};
   const localStorage={
     get length(){return store.size;},
@@ -18,9 +18,50 @@ function setup(store=new Map(),extras={}){
   for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','science','studio','explore','field-art','report']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
-  run('let grade=1; const pick=a=>a[0],shuffled=a=>a.slice()');
+  if(loadApp){
+    run('Backup.init=()=>{}');
+    run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/app.js'),'utf8'));
+  }else run('let grade=1; const pick=a=>a[0],shuffled=a=>a.slice()');
   return run;
 }
+
+test('home asks for a grade first and keeps the selected grade across subjects',()=>{
+  const store=new Map(),nodes={},buttons=Array.from({length:15},(_,i)=>({dataset:{grade:String(i)}}));
+  const app={
+    addEventListener(){},querySelector:()=>({textContent:''}),
+    querySelectorAll:selector=>selector==='[data-grade]'?buttons:[]
+  };
+  const location={hash:'',replace(hash){this.hash=hash;}};
+  const env={
+    location,clearTimeout,setTimeout,window:{addEventListener(){},scrollTo(){}},
+    document:{body:{dataset:{}},querySelector:()=>app,getElementById:id=>nodes[id]??={}}
+  };
+  const run=setup(store,env,true);
+  assert.equal((app.innerHTML.match(/data-grade="/g)||[]).length,15);
+  assert.doesNotMatch(app.innerHTML,/class="worlds"|id="lastGrade"/);
+  location.hash='#subjects';
+  run('route()');
+  assert.equal(location.hash,'#home');
+  run('route()');
+  for(const [i,name] of [[1,'幼儿园中班'],[6,'四年级'],[14,'高三']]){
+    buttons[i].onclick();
+    assert.equal(location.hash,'#subjects');
+    run('route()');
+    assert.ok(app.innerHTML.includes(name));
+    assert.deepEqual([...app.innerHTML.matchAll(/class="world (\w+)"/g)].map(m=>m[1]),['zh','en','math','robot','science','create']);
+    assert.equal(store.get('zz.grade'),String(i));
+    location.hash='#zh';
+    run('route()');
+    assert.match(app.innerHTML,/href="#subjects"/);
+    assert.ok(app.innerHTML.includes('#cards/zh'+i+'"'));
+    assert.equal((app.innerHTML.match(/href="#cards\/zh/g)||[]).length,1);
+    location.hash='#home';
+    run('route()');
+  }
+  setup(store,env,true);
+  assert.match(app.innerHTML,/data-grade="14" aria-label="高三" aria-describedby="lastGrade"/);
+  assert.doesNotMatch(app.innerHTML,/class="worlds"/);
+});
 
 test('unique keys, shared garage, unambiguous answers across grade levels',()=>{
   const run=setup();

@@ -143,9 +143,8 @@ const Backup=(()=>{
     }
   }
   function refreshProgress(){
-    if(location.hash==='#report' && !document.querySelector('#connectForm:focus-within')) report(document.getElementById('scope')?.value);
-    if(!location.hash || location.hash==='#home') home();
-    if(/^#(journal|science|create|daily)(\/|$)/.test(location.hash)) route();
+    if(location.hash.split('/')[0]==='#report' && !document.querySelector('#connectForm:focus-within')) report(document.getElementById('scope')?.value);
+    if(/^#(subjects|journal|science|create|daily)(\/|$)/.test(location.hash)) route();
   }
   function changed(){
     revision++;
@@ -193,7 +192,7 @@ const Backup=(()=>{
       input.value='';
       input.blur();
       await sync(token);
-      if(connected && !retry && location.hash==='#report') report(document.getElementById('scope')?.value);
+      if(connected && !retry && location.hash.split('/')[0]==='#report') report(document.getElementById('scope')?.value);
     };
     document.getElementById('syncNow').onclick=()=>sync();
     document.getElementById('disconnect').onclick=async()=>{

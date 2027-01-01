@@ -13,7 +13,7 @@ function report(scope=String(grade)){
   const statuses=['待复习','练习中','已掌握','未抽检'];
   rows.sort((a,b)=>statuses.indexOf(a.status)-statuses.indexOf(b.status));
   const names=subjects;
-  app.innerHTML=header('家长报表','home','<button class="pill" id="export">导出备份</button>')+
+  app.innerHTML=header('家长报表',location.hash==='#report/home'?'home':'subjects','<button class="pill" id="export">导出备份</button>')+
   Backup.panel()+`<section class="paper">
     <div class="bar"><h2>学习概览</h2><select id="subject" aria-label="学科"><option value="">全部学科</option>
       ${Object.entries(names).map(([s,name])=>`<option value="${s}">${name}</option>`).join('')}</select></div>

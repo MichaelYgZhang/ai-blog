@@ -158,7 +158,7 @@ function maze(level){
 function daily(){
   const day=Math.floor(Date.now()/86400000);
   const en=topics['level'+grade].words, zh=topics['zh'+grade].words;
-  const tasks=[['en','英语',wordQuestion(en[day%en.length])],['zh','中文',wordQuestion(zh[day%zh.length])],
+  const tasks=[['zh','中文',wordQuestion(zh[day%zh.length])],['en','英语',wordQuestion(en[day%en.length])],
     ['math','数学',mathQuestion(mathSkills[grade][day%3])]];
   const completed=Progress.rounds().filter(r=>r.grade===grade && Progress.date(r.start)===Progress.date(Date.now()) &&
     r.answers.every(a=>a.ok||a.fixed));
