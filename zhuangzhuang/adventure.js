@@ -213,7 +213,7 @@ const Adventure=(()=>{
       $('replayStory').onclick=()=>{cleanup?.();open(id,s);};
       if(s==='math') $('moreWays').onclick=()=>splitGame(b,level,null);
       window.scrollTo(0,0);
-      say(done?b.ending:'做到了！',...(retell?['点图听故事，试着自己讲一讲。']:[]),prompt);
+      say(done?b.ending:Feedback.finish(s),...(retell?['点图听故事，试着自己讲一讲。']:[]),prompt);
     }
     if(s==='science'||s==='create'){
       const j=stop.draft||newJournal(task(id,s));
@@ -247,15 +247,19 @@ const Adventure=(()=>{
       $('response').textContent=text;
       say(...(voice.length?voice:[text]));
     }
-    function attempt(item,value,ok,feedback,next=finish){
+    function attempt(item,value,ok,feedback,next=finish,review=[]){
       if(solved) return;
-      Progress.answer(round,{key:'story:'+id+':'+s+':'+level,label:title,skill:title,...item},value,ok,hinted);
-      if(!ok) return tell(feedback);
+      const question={key:'story:'+id+':'+s+':'+level,label:title,skill:title,...item};
+      Progress.answer(round,question,value,ok,hinted);
+      const message=Feedback.answer({ok,hinted,hasHint:true,row:round.answers.find(a=>a.key===question.key),
+        kind:s==='zh'?'story':s==='en'?'correct':s,
+        detail:ok&&(s==='en'||s==='math')?[feedback]:[],cue:[feedback,...review]});
+      if(!ok) return tell(message.text,...message.lines);
       solved=true;
       $('prop').querySelectorAll('button').forEach(btn=>btn.disabled=true);
       $('tip').hidden=true;
-      $('response').textContent='⭐ '+feedback;
-      afterCorrect($('advance'),next,feedback);
+      $('response').textContent='⭐ '+message.text;
+      afterCorrect($('advance'),next,...message.lines);
     }
     if(s==='zh') return picturePlay(id,b,level,setup,tell,attempt);
     if(s==='en') return commands(b,level,round,setup,tell,attempt);
@@ -342,8 +346,7 @@ const Adventure=(()=>{
           $('prop').querySelectorAll('.dispatch>span')[n].innerHTML=illustration(w);
         }
         attempt({key:target.key,label:target.label,expected:target.e,skill:level?'听指令':'听音认图'},
-          w.e,ok,ok?target.e:'再听一次，找一找。',n===level?undefined:show);
-        if(!ok) say(w.e,'再听一次。',audio);
+          w.e,ok,ok?target.e:'再听听指令，找一找。',n===level?undefined:show,ok?[]:[audio]);
       });
       buttons.forEach(btn=>allowDrop(btn,$('prop').querySelector('.dispatch')));
       $('tip').onclick=()=>{
@@ -430,7 +433,7 @@ const Adventure=(()=>{
       $('tip').onclick=()=>game.tell(b.item.repeat(left)+' ｜ '+b.item.repeat(total-left),'左边放'+left+'，右边放'+(total-left)+'。');
       $('sendLoad').onclick=()=>{
         const expected=[left,total-left].join(' + '),value=counts.join(' + '),ok=value===expected;
-        game.attempt({expected,label:ask},value,ok,ok?'分好啦！':counts[0]+counts[1]<total?'还有没分完的。':counts[0]>left?'左边多了，拿回来一个。':'左边少了，从右边移一个过来。');
+        game.attempt({expected,label:ask},value,ok,ok?'左边'+left+'，右边'+(total-left)+'。':counts[0]+counts[1]<total?'还有没分完的。':counts[0]>left?'左边多了，拿回来一个。':'左边少了，从右边移一个过来。');
       };
     }
     update();
@@ -525,7 +528,9 @@ const Adventure=(()=>{
         if(predict) say('你猜的是'+j.guess+'。现在选一个试一试。');
         else{
           stage.querySelector('.test-'+i).classList.add('testing');
-          say(b.options[i],seen.length>=(grade===2?3:2)?b.why:'换一个条件再试试。');
+          const notice=Feedback.next('observe');
+          $('response').textContent=notice+' '+b.options[i];
+          say(notice,b.options[i],seen.length>=(grade===2?3:2)?b.why:'换一个条件，比比有什么不同。');
         }
       });
       if(ready) $('keep').onclick=keep;

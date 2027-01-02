@@ -15,7 +15,7 @@ function setup(store=new Map(),extras={},loadApp=false){
   };
   const context=vm.createContext({localStorage,document:{getElementById:()=>warning},warning,...extras});
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['construction-vehicles','words','progress','sync','levels','art','practice','activities','secondary','learn','dictionary','science','studio','explore','field-art','report','preschool','workshop','trail','story-art','adventure']){
+  for(const name of ['construction-vehicles','words','progress','sync','levels','art','feedback','practice','activities','secondary','learn','dictionary','science','studio','explore','field-art','report','preschool','workshop','trail','story-art','adventure']){
     run(fs.readFileSync(path.join(__dirname,'../zhuangzhuang/'+name+'.js'),'utf8'));
   }
   if(loadApp){
@@ -725,4 +725,86 @@ test('English missions rotate all four targets and keep targeted retries separat
     trial('听指令',1,true);trial('听音认图',2,false);`);
   assert.equal(run('Adventure.retries(rounds)[0].url'),'#story/garage/en/retry1-2');
   assert.equal(run("trial('听指令',3,false);Adventure.retries(rounds).length"),0);
+});
+
+test('feedback varies without inventing effort and distinguishes retries from assisted success',()=>{
+  const run=setup();
+  for(const kind of ['correct','match','order','story','math','robot','wrong','support']){
+    const lines=run(`Array.from({length:18},()=>Feedback.next('${kind}'))`);
+    for(let i=1;i<lines.length;i++) assert.notEqual(lines[i],lines[i-1]);
+    for(let i=0;i<lines.length;i+=3) assert.equal(new Set(lines.slice(i,i+3)).size,3);
+    assert.ok(lines.every(s=>!/(做到了|聪明|最棒|比别人|认真|努力|一定能)/.test(s)));
+  }
+  const retry=run(`Feedback.answer({ok:true,row:{ok:false,fixed:true,tries:2},detail:['左边两块，右边三块。']})`);
+  assert.match(retry.text,/这次|再试一次/);
+  assert.match(retry.text,/左边两块/);
+  const assisted=run(`Feedback.answer({ok:true,row:{ok:true,tries:1,hinted:true},detail:['Excavator']})`);
+  assert.match(assisted.text,/提示/);
+  assert.equal(assisted.lines.at(-1),'Excavator');
+  const miss=run(`Feedback.answer({ok:false,row:{tries:3},cue:['左边多了一块，拿回一块试试。'],hasHint:true})`);
+  assert.match(miss.text,/左边多了一块/);
+  assert.match(miss.text,/小灯泡/);
+  assert.doesNotMatch(miss.text,/答对|聪明|做到了/);
+  assert.doesNotMatch(run(`Feedback.answer({ok:false,row:{tries:3,hinted:true},cue:['换个方向。'],hasHint:true}).text`),/点小灯泡/);
+});
+
+test('quiz feedback preserves first-try history and only schedules advancement after a correct answer',()=>{
+  const nodes={},buttons=Array.from({length:2},()=>({classList:{add(){}},disabled:false}));
+  const app={querySelectorAll:s=>s==='.choices button'?buttons:[]};
+  const run=setup(new Map(),{window:{scrollTo(){}},setTimeout,clearTimeout});
+  run(`const voice=[],advances=[];let nows=0;
+    const say=(...lines)=>voice.push(lines),header=()=>'',route=()=>{};
+    const afterCorrect=(btn,next,...lines)=>advances.push({next,lines});`);
+  run('let app,$');
+  // Install only DOM surfaces used by runPractice, with ordinary button events.
+  nodes.prompt={click(){this.onclick();}};
+  const contextDom={app,lookup:id=>nodes[id]??={}};
+  // VM functions can be called with plain test DOM objects as arguments.
+  run('(dom)=>{app=dom.app;$=dom.lookup;}')(contextDom);
+  run(`const q={key:'test:cat',label:'Cat',expected:'Cat',subject:'en',instruction:'找小猫',prompt:'🎧',audio:['Cat'],
+    options:[{label:'Cat',html:'🐱'},{label:'Dog',html:'🐶'}]};
+    runPractice('小动物','听音选图',[q],'subjects');`);
+  buttons[1].onclick();
+  assert.equal(run('advances.length'),0);
+  assert.match(nodes.feedback.textContent,/题目/);
+  assert.equal(run('Progress.rounds()[0].answers[0].ok'),false);
+  buttons[0].onclick();
+  assert.equal(run('advances.length'),1);
+  assert.match(nodes.feedback.textContent,/这次|再试一次/);
+  assert.equal(run('Progress.rounds()[0].answers[0].fixed'),true);
+  assert.equal(run('Progress.rounds()[0].answers[0].tries'),2);
+  buttons[0].onclick();
+  assert.equal(run('advances.length'),1);
+});
+
+test('long bilingual feedback waits for speech completion, and stale callbacks cannot advance a new page',()=>{
+  let ticket=0;
+  const timers=new Map(),spoken=[];
+  const app={addEventListener(){},querySelector:()=>({textContent:''}),querySelectorAll:()=>[]};
+  const synthesis={cancel(){},speak(msg){spoken.push(msg);}};
+  const run=setup(new Map(),{
+    setTimeout(fn,ms){timers.set(++ticket,{fn,ms});return ticket;},
+    clearTimeout(id){timers.delete(id);},location:{hash:''},
+    SpeechSynthesisUtterance:function(text){this.text=text;},speechSynthesis:synthesis,
+    window:{addEventListener(){},scrollTo(){},speechSynthesis:synthesis,SpeechSynthesisUtterance:true},
+    document:{body:{dataset:{}},querySelector:()=>app,getElementById:()=>({})}
+  },true);
+  run(`let advanced=0;
+    const btn={isConnected:true};
+    afterCorrect(btn,()=>advanced++,'跟着提示，你找到答案啦！','Concrete mixer');`);
+  const fallback=[...timers.values()][0];
+  assert.ok(fallback.ms>4500);
+  assert.equal(run('advanced'),0);
+  spoken[0].onend();
+  assert.equal(spoken[1].text,'Concrete mixer');
+  assert.equal(run('advanced'),0);
+  spoken[1].onend();
+  const done=[...timers.values()].find(t=>t.ms<=1000);
+  assert.ok(done);
+  done.fn();
+  fallback.fn();
+  assert.equal(run('advanced'),1);
+  run(`afterCorrect(btn,()=>advanced++,'这次找到啦！');route();`);
+  spoken.at(-1).onend();
+  assert.equal(run('advanced'),1);
 });

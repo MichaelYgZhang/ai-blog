@@ -145,9 +145,12 @@ function maze(level){
       if(!bad&&pos!==target&&step<commands.length) return;
       clearInterval(timer);
       const ok=pos===target;
-      Progress.answer(round,{key:'maze:'+grade+':'+level,label:'找星星 · 第'+(level+1)+'关',expected:'到达星星'},commands.join(''),ok);
-      $('hint').textContent=ok?'找到星星啦！':bad?'第 '+step+' 步走不通。点方向替换红色指令，或点指令删除。':'还没到，继续加指令。再出发时从起点重放。';
-      say($('hint').textContent);
+      const question={key:'maze:'+grade+':'+level,label:'找星星 · 第'+(level+1)+'关',expected:'到达星星'};
+      Progress.answer(round,question,commands.join(''),ok);
+      const message=Feedback.answer({ok,kind:'robot',row:round.answers.find(a=>a.key===question.key),
+        cue:[bad?'第 '+step+' 步走不通。点方向替换红色指令，或点指令删除。':'还没到，继续加指令。再出发时从起点重放。']});
+      $('hint').textContent=message.text;
+      say(...message.lines);
       if(ok){
         if($('repeat')) $('repeat').hidden=true;
         $('run').hidden=$('undo').hidden=$('moves').hidden=true;

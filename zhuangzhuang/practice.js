@@ -144,7 +144,7 @@ function review(){
     <a class="primary" href="#quiz/review-${s}">▶ 开始复习</a></section>`:'';
   });
   app.innerHTML=header('复习一下','subjects','<a class="pill" href="#report">📊 报表</a>')+
-    (drills.length?`<section class="panel"><h2>再试一次</h2><p>这次试试不用提示。</p>
+    (drills.length?`<section class="panel"><h2>再试一次</h2><p>再来试一试，需要时也可以看提示。</p>
       <div class="actions">${drills.map(t=>`<a class="pill" href="${t.url}">▶ ${t.label}</a>`).join('')}</div></section>`:'')+
     (due.length?groups.join(''):drills.length?'':'<div class="panel">🌱 今天没有到期的词。<div class="actions"><a class="primary" href="#sample">试试词汇抽检</a></div></div>');
 }
@@ -219,20 +219,26 @@ function runPractice(title,mode,questions,back,deck){
       b.textContent=++counted;
       say(String(counted));
     });
+    let solved=false;
     const buttons=[...app.querySelectorAll('.choices button')];
     buttons.forEach((button,i)=>button.onclick=()=>{
+      if(solved||button.disabled) return;
       const ok=options[i]===q.options[0];
       Progress.answer(round,q,options[i].label,ok);
+      const row=round.answers.find(a=>a.key===q.key);
+      const message=Feedback.answer({ok,row,detail:ok?(q.subject==='en'?[q.options[0].label.split(' · ')[0]]:[q.expected]):[],
+        cue:q.count?['点一点图片，一个一个数，再选数量。']:['再听听题目，看看哪个能对上。',...q.audio]});
       button.disabled=true;
       if(ok){
+        solved=true;
         buttons.forEach(b=>b.disabled=true);
         button.classList.add('correct');
-        $('feedback').textContent='⭐ 找到了！ '+q.expected;
-        afterCorrect($('continue'),()=>++n===questions.length?result(round,back):show(),'答对啦！');
+        $('feedback').textContent='⭐ '+message.text;
+        afterCorrect($('continue'),()=>++n===questions.length?result(round,back):show(),...message.lines);
       } else {
         button.classList.add('miss');
-        $('feedback').textContent='再试一次吧！';
-        say('再试一次吧',...q.audio);
+        $('feedback').textContent=message.text;
+        say(...message.lines);
       }
     });
     window.scrollTo(0,0);
@@ -240,12 +246,12 @@ function runPractice(title,mode,questions,back,deck){
   show();
 }
 function result(round,back){
-  say('完成啦！');
+  say(Feedback.finish(round.subject));
   window.scrollTo(0,0);
-  const missed=round.answers.filter(a=>!a.ok);
-  app.innerHTML=header('完成啦！',back,'<a class="pill" href="#report">📊 报表</a>')+
-    `<section class="panel"><div class="big">🏆</div><h2>第一次答对 ${round.total-missed.length} / ${round.total}</h2>
-    <p>${missed.length?'再练一练：'+missed.map(a=>escapeText(a.label)).join('、'):'每一题都答对了！'}</p>
+  const missed=round.answers.filter(a=>!Progress.independent(a));
+  app.innerHTML=header('这一轮的发现',back,'<a class="pill" href="#report">📊 报表</a>')+
+    `<section class="panel"><div class="big">🏆</div><h2>这一轮探索收好啦！</h2><p>首次独立答对 ${round.total-missed.length} / ${round.total}</p>
+    <p>${missed.length?'再练一练：'+missed.map(a=>escapeText(a.label)).join('、'):'这一轮都对上啦，可以再去探索！'}</p>
     <div class="actions"><button class="primary" id="again">再玩一次</button><a class="pill" href="#subjects">换学科</a></div></section>`;
   $('again').onclick=route;
 }
@@ -269,7 +275,7 @@ function matching(topic,filter){
   let active=null, pairs=0;
   app.innerHTML=header('找朋友',back,'<span></span>')+`<div class="panel"><p id="hint">先点图片，再选右边的词</p>
     <div class="pairs"><div id="pictures">${words.map(w=>`<button aria-label="${w.z}">${illustration(w)}</button>`).join('')}</div>
-    <div id="names">${right.map(w=>`<button>${w.subject==='en'&&grade>=3?lesson(w,grade).short:w.e}</button>`).join('')}</div></div></div>`;
+    <div id="names">${right.map(w=>`<button>${w.subject==='en'&&grade>=3?lesson(w,grade).short:w.e}</button>`).join('')}</div></div><button id="matchNext" class="primary" hidden>看看发现 ▶</button></div>`;
   const photos=[...$('pictures').children];
   photos.forEach((b,i)=>b.onclick=()=>{
     active=i;
@@ -277,15 +283,20 @@ function matching(topic,filter){
     say(lesson(words[i],grade).line);
   });
   [...$('names').children].forEach((b,i)=>b.onclick=()=>{
-    if(active===null){say('请先选一张图片');return;}
+    if(b.disabled) return;
+    if(active===null){say('先点一张图片，听听它的名字。');return;}
     const w=words[active],ok=w===right[i];
     Progress.answer(round,{key:w.key,label:w.label,expected:w.label,skill:'图词配对'},right[i].label,ok);
-    $('hint').textContent=ok?'找到了！':'再试试！';
-    say($('hint').textContent);
+    const message=Feedback.answer({ok,kind:'match',row:round.answers.find(a=>a.key===w.key),
+      detail:ok?[w.e]:[],cue:['再听听这张图，找找对应的词。',w.e]});
+    $('hint').textContent=message.text;
     if(ok){
       photos[active].disabled=b.disabled=true;
       active=null;
-      if(++pairs===words.length) result(round,back);
+      if(++pairs===words.length){
+        afterCorrect($('matchNext'),()=>result(round,back),...message.lines);return;
+      }
     }
+    say(...message.lines);
   });
 }

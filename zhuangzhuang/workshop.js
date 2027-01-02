@@ -133,7 +133,7 @@ const Workshop=(()=>{
           j.step=2;j.result=pair.slice(0,index).map(v=>v.name+'→'+v.options[v.result].split(' ')[1]).join('、');
           Progress.saveJournal(j);
           bench.querySelector('p').textContent=t.name+' → '+outcome;
-          voice(outcome,t.name,outcome,t.why,index<pair.length?'换一个，再试一次。':'点绿色按钮看看发现。');
+          voice(outcome,Feedback.next('observe'),t.name,outcome,t.why,index<pair.length?'换一个，比比有什么不同。':'点绿色按钮看看发现。');
           bench.querySelector('p').insertAdjacentHTML('afterend',Learn.whyBox(t.why));
           buttons.innerHTML='<button class="go" id="seeMore">'+(index<pair.length?'再试一次':'看发现')+' ▶</button>';
           $('seeMore').onclick=()=>index<pair.length?replay():review();

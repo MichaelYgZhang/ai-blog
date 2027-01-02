@@ -97,7 +97,7 @@ const Trail=(()=>{
       <div class="actions">${next?`<a class="go" href="${link(next)}">下一关 ▶</a>`:`<a class="go" href="#subjects">🏆 全部通关</a>`}
       <a href="#${l.s}" class="pill">🗺️ 地图</a><button class="pill" id="again">↻ 再玩</button></div></div>`;
     $('again').onclick=()=>play(l.s,l.id);
-    say('完成啦！',next?'点绿色按钮，去下一关。':'整张地图都走完啦！');
+    say(Feedback.finish(l.s),next?'点绿色按钮，去下一关。':'整张地图都走完啦！');
     window.scrollTo(0,0);
   }
   const tile=o=>o.art?vehicleArt(o.art):o.face;
@@ -170,17 +170,19 @@ const Trail=(()=>{
       function answer(selected,ok,feedback,reply){
         if(solved) return;
         Progress.answer(round,{...q,skill:skillFor(l)},selected,ok,hinted);
-        if(!ok){
-          tell(feedback||'再试一次',feedback||'再听一次。',...(feedback?[]:q.audio));
-          return;
-        }
+        const row=round.answers.find(a=>a.key===q.key);
+        const message=Feedback.answer({ok,row,hinted,hasHint:true,
+          kind:q.kind==='tray'?'math':q.kind==='bot'?'robot':q.kind==='order'?'order':'correct',
+          detail:ok?(reply||q.reply||[q.expected]):[],
+          cue:feedback?[feedback]:q.kind==='order'?['再听听顺序，先接好这一步。',...q.audio]:['再听听题目，找一找。',...q.audio]});
+        if(!ok){tell(message.text,...message.lines);return;}
         solved=true;
         $('prop').querySelectorAll('button').forEach(el=>el.disabled=true);
         $('tip').hidden=true;
         const next=$('advance');
         next.textContent=n===tasks.length-1?'领星星 ⭐':'下一个 ▶';
-        $('response').textContent='⭐ '+(feedback||'找到了！');
-        afterCorrect(next,()=>{n++;draw();},...(reply||q.reply||['太棒了！']));
+        $('response').textContent='⭐ '+message.text;
+        afterCorrect(next,()=>{n++;draw();},...message.lines);
       }
       $('hear').onclick=()=>say(...q.audio);
       const hint=()=>tell(q.teach||q.tip||q.expected,q.tip||'看亮起来的那一个。');
@@ -196,7 +198,7 @@ const Trail=(()=>{
         buttons.forEach((b,i)=>b.onclick=()=>{
           const o=choices[i],ok=o.index===0;
           b.classList.add(ok?'hit':'oops');
-          answer(o.label,ok,ok?(q.line?o.label:q.expected):null,q.reply||[o.voice||'选对了']);
+          answer(o.label,ok,ok?(q.line?o.label:q.expected):null,q.reply||[o.voice||q.expected]);
         });
         $('tip').onclick=()=>{
           buttons[choices.findIndex(o=>!o.index)].classList.add('show-me');

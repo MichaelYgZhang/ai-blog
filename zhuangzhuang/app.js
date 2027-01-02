@@ -78,7 +78,7 @@ function afterCorrect(button,next,...praise){
   }
   button.hidden=false;
   button.onclick=advance;
-  job.timer=setTimeout(advance,4500);
+  job.timer=setTimeout(advance,Feedback.speechWait(praise));
   speakLines(praise,()=>{
     if(pendingNext!==job) return;
     clearTimeout(job.timer);
